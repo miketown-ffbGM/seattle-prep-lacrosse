@@ -233,6 +233,45 @@ function rankRecords(rows){
     return {...r,rank:(same||rows[i+1]?.value===r.value?'T-':'')+rank};
   }).slice(0,50);
 }
+function streakRecords(archive){
+  const groups=[];
+  for(const [key,label,qualifies] of [
+    ['goal','Goal',f=>f[0]>0],
+    ['assist','Assist',f=>f[1]>0],
+    ['point','Point',f=>f[0]+f[1]>0]
+  ]){
+    const career=new Map(),season=new Map();
+    let index=0;
+    for(const y of Object.keys(archive).map(Number).sort((a,b)=>a-b)){
+      const [roster,games]=archive[y];
+      const day=g=>Date.parse(g.d+', '+y);
+      for(const g of games.filter(g=>g.tag!=='Forfeit').sort((a,b)=>day(a)-day(b)||a.i-b.i)){
+        // Count every played fixture, including those with missing logs.
+        index++;
+        if(g.missing)continue;
+        roster.forEach((p,j)=>{
+          const f=p[4][g.i];
+          if(!f||!qualifies(f))return;
+          const end={y,g};
+          function extend(map,id){
+            const prev=map.get(id);
+            const consecutive=prev?.index===index-1;
+            const start=consecutive?prev.start:end;
+            const value=consecutive?prev.value+1:1;
+            const best=value>=(prev?.best.value||0)?{name:p[1],j,y,start,end,value}:prev.best;
+            map.set(id,{index,start,value,best});
+          }
+          extend(career,p[5]);
+          extend(season,y+':'+p[5]);
+        });
+      }
+    }
+    for(const [type,map] of [['career',career],['single-season',season]]){
+      groups.push({type,streak:true,label:'Longest Consecutive '+label+' Streak',slug:type+'-'+key+'-streak',rows:rankRecords([...map.values()].map(x=>x.best))});
+    }
+  }
+  return groups;
+}
 function buildRecords(){
   const players=new Map(),games=[],seasons=[],playerSeasons=[],performances=[];
   for(const y of [...years].sort((a,b)=>b-a)){
@@ -267,6 +306,7 @@ function buildRecords(){
     add('single-season',key,label,playerSeasons);
     if(key!=='gp')add('game',key,label,performances);
   }
+  groups.push(...streakRecords(db));
   add('season','wins','Most Wins',seasons);
   add('season','goals','Most Goals',seasons);
   add('team','goals','Most Goals',games);
@@ -287,10 +327,16 @@ function recordView(id){
   const mainLink=r=>jump(r.y,r.j!=null?'player/'+r.j:r.g?'game/'+r.g.i:'schedule',r.name);
   const span=r=>r.first===r.y?r.y:r.first+'–'+r.y;
   const date=r=>r.g.d+', '+r.y;
-  const meta=r=>r.g?date(r)+' · '+(r.j!=null?jump(r.y,'game/'+r.g.i,r.g.o):score(r.g)):r.first?span(r):r.j!=null?r.y:r.record;
+  const streakNote='<p class="recordNote">Streaks count consecutive Seattle Prep games with at least one goal, assist or point in the selected category. Forfeits are skipped. Missing box scores or player entries break a streak. '+(activePeriod[0]==='career'?'Career streaks can continue from the final game of one season through the opener of the next.':'Single-season streaks reset each year.')+' Each player’s longest run is shown, with the latest shown for equal lengths.</p>';
+  const endpoint=e=>jump(e.y,'game/'+e.g.i,date(e));
+  const meta=r=>r.start?date(r.start)+' – '+date(r.end):r.g?date(r)+' · '+(r.j!=null?jump(r.y,'game/'+r.g.i,r.g.o):score(r.g)):r.first?span(r):r.j!=null?r.y:r.record;
   if(selected){
     const {type,label,rows}=selected;
     const title=({career:'All-Time','single-season':'Single-Season',game:'Single-Game',season:'Single Season ·',team:'Single Game ·'})[type]+' '+label;
+    if(selected.streak){
+      const lines=rows.map(r=>[r.rank,mainLink(r),endpoint(r.start),endpoint(r.end),'<b>'+r.value+'</b>']);
+      return tabs+'<div class="recordBack">'+back+'</div><h2>'+label+'</h2>'+table('Rank|Player|First game|Last game|Games',lines)+streakNote+back;
+    }
     const head={career:'Player|Seasons','single-season':'Player|Season',game:'Player|Opponent|Date',season:'Season|Record|GP',team:'Opponent|Date|Result'}[type];
     const body=rows.map(r=>[r.rank,mainLink(r),...(type==='career'?[span(r)]:type==='single-season'?[jump(r.y,'player/'+r.j+'/log',r.y)]:type==='season'?[r.record,r.gp]:type==='team'?[date(r),score(r.g)]:[jump(r.y,'game/'+r.g.i,r.g.o),date(r)]),'<b>'+r.value+'</b>']);
     return tabs+'<div class="recordBack">'+back+'</div><h2>'+title+'</h2>'+table('Rank|'+head+'|'+label.replace('Most ',''),body)+note+back;
@@ -298,7 +344,12 @@ function recordView(id){
   function tile(x){
     return '<div class="recordTile"><h3>'+x.label+'</h3>'+x.rows.slice(0,3).map(r=>'<div class="recordLine"><b>'+r.rank+'</b><div>'+mainLink(r)+'<div class="recordMeta">'+meta(r)+'</div></div><strong>'+r.value+'</strong></div>').join('')+link('records/'+x.slug,'View top '+x.rows.length+' ›')+'</div>';
   }
-  if(!team)return tabs+'<div class="recordGrid individualGrid">'+recordGroups.filter(x=>x.type===activePeriod[0]).map(tile).join('')+'</div>'+note;
+  if(!team){
+    const items=recordGroups.filter(x=>x.type===activePeriod[0]);
+    const grid=rows=>'<div class="recordGrid individualGrid">'+rows.map(tile).join('')+'</div>';
+    const streaks=items.filter(x=>x.streak);
+    return tabs+grid(items.filter(x=>!x.streak))+(streaks.length?'<h2>Streaks</h2>'+grid(streaks)+streakNote:'')+note;
+  }
   const columns=[['season','Single Season'],['team','Single Game']];
   return tabs+'<div class="recordGrid">'+columns.map(([type,title])=>'<div><h2>'+title+'</h2>'+recordGroups.filter(x=>x.type===type).map(tile).join('')+'</div>').join('')+'</div>'+note;
 }
