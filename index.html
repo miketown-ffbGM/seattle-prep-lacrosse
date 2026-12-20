@@ -82,7 +82,7 @@ header nav a:focus-visible{outline:2px solid white;outline-offset:-3px}
 .when,.outcome{text-align:center}.when{border-right:1px solid #ddd;padding-right:12px}
 .match strong,.outcome b{display:block;font-size:21px;font-weight:700}
 .crest{display:grid;place-items:center;width:58px;height:58px;background:var(--tint);color:var(--sp);font-size:22px;font-weight:800;border-radius:50%}
-.crest img{width:100%;height:100%;object-fit:contain}
+.crest:has(img){background:white;border-radius:0}.crest img{display:block;width:58px;height:58px;object-fit:contain}@media(max-width:800px){.crest img{width:46px;height:46px}}
 .rival h3{font-size:23px;line-height:1.15;margin:3px 0 5px}.rival span{color:#555;font-size:14px}
 .detail a{display:block;text-align:center;border:1px solid var(--sp);border-radius:4px;padding:10px 4px;font-size:14px}
 .detail a:hover{background:var(--sp);color:white;text-decoration:none}
@@ -115,13 +115,15 @@ const upcoming=[
 ['May 5',"at O’Dea",'7:00','Kohler Field',1728277,1],
 ['May 8','at Mercer Island','6:00','Mercer Island HS',1728624]
 ].map(([d,o,time,v,id,l])=>({d,o,time:time+' PM',v,id,t:l?'League':'Nonleague'}));
-const logos={};
+const logos={"St. Francis (CA)":"https://saintfrancishigh.static.amais.com/Our_Brand_Brand_Icons__8_-467-optimized.webp?version=638833615567000000","Marin Catholic (CA)":"https://i.vimeocdn.com/portrait/84701876_640x640","Seattle Academy":"https://5826aeaf1b0f8f70c023.cdn6.editmysite.com/uploads/b/f92b98c0-f760-11e9-b880-7b2b7e8e88f6/0269bb6b0419f4c4f9e4969407511bb0.jpeg?width=2400&optimize=medium","Jesuit (OR)":"https://ranktech-cdn.s3.us-east-2.amazonaws.com/laxnumbers_prod/logos/0000d0_a.png","Curtis":"https://www.ourvikingnation.com/_next/image?url=https%3A%2F%2Fsportshub2-uploads.vnn-prod.zone%2Ffiles%2Fsites%2F2930%2F2020%2F12%2F18192707%2FCurtis_Logo1.png&w=256&q=75","Eastlake":"https://resources.finalsite.net/images/f_auto,q_auto,t_image_size_2/v1723741689/lwsdorg/nix7r5sjzbbixloy6srp/EHS-logo.png","Kennedy Catholic":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5DunnVTltSAH35Rh2_e_tSnz8lpNaB9RtyhnHPz72ZQ&s=10","Mount Si":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCb27WEkCw5wuTT5OWY44NJv5lr1S6-A37sA09L2X5Qw&s=10","Blanchet":"https://cdn.arbitersports.com/Shared/SchoolLogos/logo1853.png","Eastside Catholic":"https://cdn.arbitersports.com/Shared/SchoolLogos/logo35143.png","Oregon Episcopal (OR)":"https://www.osaa.org/images/school_logos/128x128/OregonEpiscopal.png","Bellevue":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLr5pUkT7yoEW6_IRUW_JAxLGrEGmDMh6IP_mvfbdIHg&s=10","Lakeside":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTjbKeIo-jBlOBGGOBc649td0u3GzJJUNhZqY205Jr2RQ&s=10","O’Dea":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQQqm6QXhJlzgHJOxkQjogmY3tn_CpDGWT6ZxyZKDPaFA&s=10","Mercer Island":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQiGRn9yVpFkB_Bq3-nBT5cwzCkXKvFFCdabKOAKT59NA&s=10"};
+logos["O'Dea"]=logos["O’Dea"];logos["Jesuit OR"]=logos["Jesuit (OR)"];
+function crest(name,abbr){return logos[name]?'<img referrerpolicy="no-referrer" alt="" src="'+logos[name]+'" data-abbr="'+abbr+'" onerror="this.replaceWith(this.dataset.abbr)">':abbr}
 function tiles(list,y){
 let month='';
 return list.map(g=>{
 let away=g.o.startsWith('at '),name=g.o.replace(/^at /,''),abbr=name.split('(')[0].trim().split(/ +/).map(w=>w[0]).join('').slice(0,3).toUpperCase(),dt=new Date(g.d+', '+y+' 12:00:00'),mo=dt.toLocaleDateString('en-US',{month:'long'}),heading=mo!==month?'<h2 class=month>'+mo+'</h2>':'';
 month=mo;
-return heading+'<article class="match '+(away?'road':'host')+'"><div class=when><small>'+dt.toLocaleDateString('en-US',{weekday:'short'})+'</small><strong>'+g.d+'</strong></div><div class=crest aria-hidden=true>'+(logos[name]?'<img alt="" src="'+logos[name]+'">':abbr)+'</div><div class=rival><small>'+(away?'Away':'Home')+' &nbsp;·&nbsp; '+g.t+'</small><h3>'+name+(g.diff?' *':'')+'</h3><span>'+(g.v||'Venue TBD')+'</span></div><div class=outcome>'+(g.time?'<strong>'+g.time+'</strong><small>Pacific</small>':score(g))+'</div><div class=detail>'+(g.time?ext(src+'Game.asp?LgID=51133&GID='+g.id,'Game info'):link('game/'+g.i,'Box score ›'))+'</div></article>'
+return heading+'<article class="match '+(away?'road':'host')+'"><div class=when><small>'+dt.toLocaleDateString('en-US',{weekday:'short'})+'</small><strong>'+g.d+'</strong></div><div class=crest aria-hidden=true>'+crest(name,abbr)+'</div><div class=rival><small>'+(away?'Away':'Home')+' &nbsp;·&nbsp; '+g.t+'</small><h3>'+name+(g.diff?' *':'')+'</h3><span>'+(g.v||'Venue TBD')+'</span></div><div class=outcome>'+(g.time?'<strong>'+g.time+'</strong><small>Pacific</small>':score(g))+'</div><div class=detail>'+(g.time?ext(src+'Game.asp?LgID=51133&GID='+g.id,'Game info'):link('game/'+g.i,'Box score ›'))+'</div></article>'
 }).join('')||'<p>No games in this category.</p>'
 }
 function spring(){
