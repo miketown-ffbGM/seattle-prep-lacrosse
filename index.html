@@ -119,7 +119,7 @@ const logos={};
 function tiles(list,y){
 let month='';
 return list.map(g=>{
-let away=g.o.startsWith('at '),name=g.o.replace(/^at /,''),abbr=name.replace(/ *\\(.*?\\)$/,'').split(/ +/).map(w=>w[0]).join('').slice(0,3).toUpperCase(),dt=new Date(g.d+', '+y+' 12:00:00'),mo=dt.toLocaleDateString('en-US',{month:'long'}),heading=mo!==month?'<h2 class=month>'+mo+'</h2>':'';
+let away=g.o.startsWith('at '),name=g.o.replace(/^at /,''),abbr=name.split('(')[0].trim().split(/ +/).map(w=>w[0]).join('').slice(0,3).toUpperCase(),dt=new Date(g.d+', '+y+' 12:00:00'),mo=dt.toLocaleDateString('en-US',{month:'long'}),heading=mo!==month?'<h2 class=month>'+mo+'</h2>':'';
 month=mo;
 return heading+'<article class="match '+(away?'road':'host')+'"><div class=when><small>'+dt.toLocaleDateString('en-US',{weekday:'short'})+'</small><strong>'+g.d+'</strong></div><div class=crest aria-hidden=true>'+(logos[name]?'<img alt="" src="'+logos[name]+'">':abbr)+'</div><div class=rival><small>'+(away?'Away':'Home')+' &nbsp;·&nbsp; '+g.t+'</small><h3>'+name+(g.diff?' *':'')+'</h3><span>'+(g.v||'Venue TBD')+'</span></div><div class=outcome>'+(g.time?'<strong>'+g.time+'</strong><small>Pacific</small>':score(g))+'</div><div class=detail>'+(g.time?ext(src+'Game.asp?LgID=51133&GID='+g.id,'Game info'):link('game/'+g.i,'Box score ›'))+'</div></article>'
 }).join('')||'<p>No games in this category.</p>'
