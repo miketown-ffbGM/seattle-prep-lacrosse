@@ -238,7 +238,8 @@ function streakRecords(archive){
   for(const [key,label,qualifies] of [
     ['goal','Goal',f=>f[0]>0],
     ['assist','Assist',f=>f[1]>0],
-    ['point','Point',f=>f[0]+f[1]>0]
+    ['point','Point',f=>f[0]+f[1]>0],
+    ['gp','Games Played',(f,z)=>!!(f||z)]
   ]){
     const career=new Map(),season=new Map();
     let index=0;
@@ -251,7 +252,8 @@ function streakRecords(archive){
         if(g.missing)continue;
         roster.forEach((p,j)=>{
           const f=p[4][g.i];
-          if(!f||!qualifies(f))return;
+          if(key!=='gp'&&!f) return;
+          if(!qualifies(f,g.z[j]))return;
           const end={y,g};
           function extend(map,id){
             const prev=map.get(id);
@@ -262,12 +264,13 @@ function streakRecords(archive){
             map.set(id,{index,start,value,best});
           }
           extend(career,p[5]);
-          extend(season,y+':'+p[5]);
+          if(key!=='gp')extend(season,y+':'+p[5]);
         });
       }
     }
     for(const [type,map] of [['career',career],['single-season',season]]){
-      groups.push({type,streak:true,label:'Longest Consecutive '+label+' Streak',slug:type+'-'+key+'-streak',rows:rankRecords([...map.values()].map(x=>x.best))});
+      if(key==='gp'&&type!=='career')continue;
+      groups.push({type,streak:true,label:key==='gp'?'Consecutive Games Played':'Longest Consecutive '+label+' Streak',slug:type+'-'+key+'-streak',rows:rankRecords([...map.values()].map(x=>x.best))});
     }
   }
   return groups;
@@ -327,7 +330,7 @@ function recordView(id){
   const mainLink=r=>jump(r.y,r.j!=null?'player/'+r.j:r.g?'game/'+r.g.i:'schedule',r.name);
   const span=r=>r.first===r.y?r.y:r.first+'–'+r.y;
   const date=r=>r.g.d+', '+r.y;
-  const streakNote='<p class="recordNote">Streaks count consecutive Seattle Prep games with at least one goal, assist or point in the selected category. Forfeits are skipped. Missing box scores or player entries break a streak. '+(activePeriod[0]==='career'?'Career streaks can continue from the final game of one season through the opener of the next.':'Single-season streaks reset each year.')+' Each player’s longest run is shown, with the latest shown for equal lengths.</p>';
+  const streakNote='<p class="recordNote">Scoring streaks require at least one goal, assist or point in the selected category each game. '+(activePeriod[0]==='career'?'Consecutive Games Played counts a field or goalie entry once per game, even with zero stats. ':'')+'Forfeits are skipped. Missing box scores or player entries break a streak. '+(activePeriod[0]==='career'?'Career streaks can continue from the final game of one season through the opener of the next.':'Single-season streaks reset each year.')+' Each player’s longest run is shown, with the latest shown for equal lengths.</p>';
   const endpoint=e=>jump(e.y,'game/'+e.g.i,date(e));
   const meta=r=>r.start?date(r.start)+' – '+date(r.end):r.g?date(r)+' · '+(r.j!=null?jump(r.y,'game/'+r.g.i,r.g.o):score(r.g)):r.first?span(r):r.j!=null?r.y:r.record;
   if(selected){
