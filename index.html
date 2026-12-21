@@ -673,7 +673,7 @@ try{for(let y of years){let a=db[y][1];P=db[y][0];let j=P.findIndex(x=>x[5]===ui
 s[0]=a.filter(g=>x[4][g.i]||g.z[j]).length;
 rows.push([yearLink,x[0],x[1],x[2],x[3]||'—',...s]);total=total.map((v,k)=>v+s[k]);if(z[0])keepers.push([yearLink,...z])}}finally{P=old}
 const summary='<h2>Career Summary</h2><div class="seasonTotals careerTotals">'+metrics(['Games Played','Goals','Assists','Points','Ground Balls'].map((label,k)=>[label,total[k]]))+'</div>';
-return summary+metroProfile(uid)+'<h2>Season Summaries</h2>'+(review.includes(uid.split('-')[0])?'<p><b>Provisional match.</b> Source names or class years differ or are incomplete. Check the entries below.</p>':'')+table('Season|#|Listed name|Pos|Grad|'+fh,[...rows,['Total','','','','',...total]])+(keepers.length?'<h2>Goalie Seasons</h2>'+table('Year|'+zh,keepers):'')+'<p>Choose a year for its game log. Totals use available box scores only, including exhibitions.</p>'
+return metroProfile(uid)+summary+'<h2>Season Summaries</h2>'+(review.includes(uid.split('-')[0])?'<p><b>Provisional match.</b> Source names or class years differ or are incomplete. Check the entries below.</p>':'')+table('Season|#|Listed name|Pos|Grad|'+fh,[...rows,['Total','','','','',...total]])+(keepers.length?'<h2>Goalie Seasons</h2>'+table('Year|'+zh,keepers):'')+'<p>Choose a year for its game log. Totals use available box scores only, including exhibitions.</p>'
 }
 
 
