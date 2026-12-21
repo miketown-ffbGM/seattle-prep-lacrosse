@@ -642,11 +642,10 @@ return (review.includes(uid.split('-')[0])?'<p><b>Provisional match.</b> Source 
 }
 
 function audit(){
-let seen=new Set(),matches=[],games=[];
+let games=[];
 for(let y of years){
 let [r,a]=db[y];
-r.forEach((x,j)=>{if(review.includes(x[5].split('-')[0])&&!seen.has(x[5])){seen.add(x[5]);matches.push([jump(y,'player/'+j,x[1]),years.filter(t=>db[t][0].some(p=>p[5]===x[5])).join(' · ')])}});
 for(let g of a){let issues=[];if(g.diff||g.missing)issues.push(g.tag==='Forfeit'?'Forfeit':r.some(p=>p[4][g.i])?'Goal totals differ':'No player stats');if(Object.values(g.z).some(z=>z[0]>z[1]))issues.push('Saves exceed shots');if(issues.length)games.push([jump(y,'game/'+g.i,g.o),g.d+' '+y,issues.join(', ')])}}
-return '<h2>Provisional player matches</h2><p>These records have spelling differences, conflicting classes or missing class years. Select a name to compare the original roster entries.</p>'+table('Profile|Seasons',matches)+'<h2>Source notes</h2><p>Ezra Maul appears in two 2024 box scores but is absent from the roster. His profile uses only those entries. The 2023 roster omits positions.</p>'+table('Game|Date|Source note',games)}
+return '<h2>Source notes</h2><p>Ezra Maul appears in two 2024 box scores but is absent from the roster. His profile uses only those entries. The 2023 roster omits positions.</p>'+table('Game|Date|Source note',games)}
 onhashchange=()=>{filter=0;sort=3;render();if(location.hash.endsWith('/log')&&q('#log'))q('#log').scrollIntoView();else scrollTo(0,0)};render()
 </script></html>
