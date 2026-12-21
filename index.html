@@ -218,8 +218,8 @@ aside.staffHeading #sub{margin-top:10px}
 .careerTotals .metrics{align-items:start}
 .careerTotals small{display:block;text-wrap:balance;overflow-wrap:anywhere}
 @media(max-width:760px){.careerTotals .metrics small{font-size:clamp(8px,2.35vw,9px)}}
-#printView{float:right;position:relative;z-index:1;margin:0 0 6px 12px;border:1px solid var(--sp);background:white;color:var(--sp);padding:9px 14px;border-radius:6px}
-#printView:hover,#printView:focus-visible{background:var(--sp);color:white}
+#printView{float:right;position:relative;z-index:1;margin:0 0 6px 12px;border:1px solid #535d70;background:white;color:#535d70;padding:9px 14px;border-radius:6px}
+#printView:hover,#printView:focus-visible{background:#f2f3f5;color:#535d70;outline-color:#535d70}
 @media print{
  body.printable{background:white;color:black;font:10pt Arial,sans-serif}
  .printable :is(header,#landing,#socialWall,#homeFoot,footer,#printView,.recordTabs,.recordPeriods,.recordBack,.periodRow,.tabs,.recordTile>a,#pageContent>a,input,select,button),
@@ -589,6 +589,7 @@ function recordView(id){
   const meta=r=>r.start?date(r.start)+' – '+endLabel(r.end):r.g?date(r)+' · '+(r.j!=null?jump(r.y,'game/'+r.g.i,r.g.o):score(r.g)):r.first?span(r):r.j!=null?r.y:r.record;
   if(selected){
     const {type,label,rows}=selected;
+    setPrintView(rows.length>=50);
     if(type==='runs'){
       const lines=rows.map(r=>[r.rank,endpoint(r.start),r.start.g.o,runEnd(r),r.end.g.o,'<b>'+display(selected,r)+'</b>']);
       return tabs+'<div class="recordBack">'+back+'</div><h2>'+label+'</h2>'+table('Rank|First game|Opponent|Last game|Opponent|Games',lines)+runNote+note+back;
@@ -614,6 +615,10 @@ function recordView(id){
   const streaks=items.filter(x=>x.streak);
   return tabs+grid(items.filter(x=>!x.streak))+(streaks.length?'<h2>Streaks</h2>'+grid(streaks)+streakNote:'')+note;
 }
+function setPrintView(visible){
+  q('#printView').hidden=!visible;
+  document.body.classList.toggle('printable',visible);
+}
 function printContext(){
  const content=q('#pageContent');
  if(q('#printView').hidden)return;
@@ -631,9 +636,7 @@ function seasonSummary(destination){
 
 let legend='';let [yy,page,id]=location.hash.slice(1).split('/');
 q('#pageContent').dataset.view=page||'home';
-const printable=page==='stats'||page==='records';
-q('#printView').hidden=!printable;
-document.body.classList.toggle('printable',printable);
+setPrintView(false);
 q('aside').classList.toggle('staffHeading',page==='coaches');
 const wall=q('#socialWall'),home=!page||page==='home';
 wall.hidden=!home;
