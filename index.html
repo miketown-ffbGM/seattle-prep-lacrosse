@@ -277,7 +277,7 @@ const db={"2002":[[["2","Alex Aigner","A",2004,{"4":[1,4,4],"5":[0,0,6],"6":[0,1
 const q=s=>document.querySelector(s),link=(u,n)=>'<a href="#'+year+'/'+u+'">'+n+'</a>',src='https://secure.sportability.com/spx/Leagues/',ext=(u,n)=>'<a target="_blank" rel="noopener" href="'+u+'">'+n+' ↗</a>',player=i=>link('player/'+i,P[i][1]),box=g=>link('game/'+g.i,g.o),score=g=>'<b class="'+(g.g>g.b?'win">W':g.g===g.b?'tie">T':'loss">L')+' '+g.g+'–'+g.b+(g.tag?' '+g.tag:'')+'</b>',table=(head,rows)=>'<div class=scroll><table'+(head.startsWith('Rank|')?' class="leaderboard"':'')+'><thead><tr>'+head.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>',metrics=items=>'<div class=metrics>'+items.map(([k,v])=>'<div><b>'+v+'</b><small>'+k+'</small></div>').join('')+'</div>',sum=(a,k)=>a.reduce((n,x)=>n+x[k],0),rec=a=>{let w=a.filter(g=>g.g>g.b).length;let t=a.filter(g=>g.g===g.b).length;return w+'–'+(a.length-w-t)+(t?'–'+t:'')},stat=(i,a)=>{let r=a.map(g=>P[i][4][g.i]).filter(Boolean),g=sum(r,0),b=sum(r,1);return [r.length,g,b,g+b,sum(r,2)]},goal=(i,a)=>{let r=a.map(g=>g.z[i]).filter(Boolean),s=sum(r,0),t=sum(r,1),m=r.some(v=>v[2]==null)?null:sum(r,2);if(r.some(v=>v[0]>v[1]))return [r.length,m??'—',s,'—','—','—','—'];return [r.length,m??'—',s,t,t-s,t?(100*s/t).toFixed(1)+'%':'—',m?((t-s)*48/m).toFixed(2):'—']},pos={D:'Defense',M:'Midfield',A:'Attack',G:'Goalie'},fh='GP|G|A|PTS|GB',zh='GP|MIN|SV|Shots|GA|SV%|GAA',fields=(a,k=3)=>ids.filter(i=>stat(i,a)[0]).sort((i,j)=>stat(j,a)[k]-stat(i,a)[k]),schedule=a=>table('Opponent|Result|Date|Type|Venue|Details',a.map(g=>[box(g)+((g.diff||g.missing)?' *':''),score(g),g.d,g.t,g.v,link('game/'+g.i,'Box score ›')])),buttons=(arr,sel,fn)=>'<div class=tabs>'+arr.map((n,i)=>'<button class="'+(i===sel?'on':'')+'" onclick="'+fn+'('+i+')">'+n+'</button>').join('')+'</div>';
 let year,P,G,league,ids,filter=0,sort=3;
 function change(i){filter=i;render()}function order(i){sort=i+1;render()}
-const upcoming=liveSeason?liveSeason.next:[
+const upcoming=window.varsity?.next.length||liveSeason?window.varsity.next:[
 ['Mar 13','at St. Francis (CA)','3:00','Northern California',1728613],
 ['Mar 15','at Marin Catholic (CA)','3:00','Northern California',1728614],
 ['Mar 17','at Seattle Academy','5:30','Genesee Park',1728262,1],
@@ -398,13 +398,17 @@ month=mo;
 return heading+'<article class="match '+(away?'road':'host')+'"><div class=when><small>'+dt.toLocaleDateString('en-US',{weekday:'short'})+'</small><strong>'+g.d+'</strong></div><div class=crest aria-hidden=true>'+crest(name,abbr)+'</div><div class=rival><small>'+(away?'Away':'Home')+' &nbsp;·&nbsp; '+g.t+'</small><h3>'+name+((g.diff||g.missing)?' *':'')+'</h3><span>'+(y===2027?mapVenue2027(g):g.v||'Venue TBD')+'</span></div><div class=outcome>'+(g.time?'<strong>'+g.time+'</strong><small>Pacific</small>':score(g))+'</div><div class=detail>'+(g.time?ext(src+'Game.asp?LgID=51133&GID='+g.id,'Game info'):link('game/'+g.i,'Box score ›'))+'</div></article>'
 }).join('')||'<p>No games in this category.</p>'
 }
+function metroStandings(){
+const rows=window.varsity?.standings;
+return rows?.length?'<div class=row><h2>Metro Standings</h2>'+ext(src+'Standings.asp?LgID=51133','Region 3 · Metro PV ›')+'</div>'+table('Rank|Team|League|Win %',rows.map(r=>r[1]==='Seattle Prep'?r.map(v=>'<strong>'+v+'</strong>'):r)):''
+}
 function spring(){
 document.body.classList.remove('landing');
 const allGames=[...(liveSeason?.games||[]),...upcoming],away=allGames.filter(g=>g.o.startsWith('at ')).length;
 q('aside h1').textContent='2027 Schedule';q('#sub').textContent='Boys varsity • '+allGames.length+' games • '+(allGames.length-away)+' home · '+away+' away';
 q('nav a[href="#2027/schedule"]').className='active';
 let games=allGames.filter(g=>[true,!g.o.startsWith('at '),g.o.startsWith('at '),g.t==='League',g.t==='Nonleague'][filter]);
-q('#pageContent').innerHTML=selector('schedule')+'<div class=tools>'+buttons(['All games','Home','Away','League','Nonleague'],filter,'change')+ext('https://secure.sportability.com/spx/leagues/vCalExport.asp?LgID=51133&Filter=345376','Add to calendar')+'</div>'+scheduleView(games,2027)+'<footer>Source · '+ext(src+'schedule.asp?LgID=51133&Filter=345376','Sportability')+'</footer>'
+q('#pageContent').innerHTML=selector('schedule')+'<div class=tools>'+buttons(['All games','Home','Away','League','Nonleague'],filter,'change')+ext('https://secure.sportability.com/spx/leagues/vCalExport.asp?LgID=51133&Filter=345376','Add to calendar')+'</div>'+scheduleView(games,2027)+metroStandings()+'<footer>Source · '+ext(src+'schedule.asp?LgID=51133&Filter=345376','Sportability')+'</footer>'
 }
 function teamBoards(seasons,games){
   const boards=[];
@@ -723,7 +727,7 @@ else if(page==='player'&&p){title=p[1];sub=(p[0]==='—'?'Number unlisted':'#'+p
 else if(page==='coaches'){title='Coaching Staff';sub='2027 season • Seattle, Washington';html='<div class="staffList"><article><img src="staff/sam-bennett.svg" alt="Sam Bennett"><h3>Sam Bennett</h3><small>Program Head</small><p>Sam has led the program since 2022 and teaches mathematics at Seattle Prep.</p></article><article><img src="staff/ryan-sheldon.svg" alt="Ryan Sheldon"><h3>Ryan Sheldon</h3><small>Assistant Coach</small></article><article><img src="staff/cameron-cronk.svg" alt="Cameron Cronk"><h3>Cameron Cronk</h3><small>Assistant Coach</small></article></div><h2>2026 Coaching Staff</h2><a href="staff/coaches.svg" aria-label="View the full coaching staff photo"><img class="staffPhoto" src="staff/coaches.svg" alt="Seattle Prep coaching staff with the 2026 state championship trophy"></a>'+ext('https://www.seaprep.org/student-experience/athletics/teams/lacrosse-boys','Seattle Prep Athletics')}
 
 else if(page==='history'){html='<h2>Honors</h2><div class="historyHonors">'+honorSets.map(([key,label])=>link('honors/'+key,label)).join('')+'</div>'+seasonSummary('history')+'<h2 id="varsityArchive">Varsity Archive</h2><p>Choose a season to view its roster, results and statistics. Records include all listed games, including exhibitions. No 2020 schedule was supplied.</p>'+table('Season|Record|GF|GA|Roster|Statistics',years.map(y=>{let [r,a]=db[y];return [jump(y,'schedule',y+' ›'),rec(a),sum(a,'g'),sum(a,'b'),jump(y,'roster','Roster'),jump(y,'stats','Stats')]}))+'<p>'+link('records/team-all-time','Record by opponent ›')+' &nbsp; '+jump(2027,'schedule','2027 schedule ›')+'</p>'+audit()}
-else{title='Boys Lacrosse';sub='Varsity Panthers   /   Seattle, Washington';html=seasonSummary('home');
+else{title='Boys Lacrosse';sub='Varsity Panthers   /   Seattle, Washington';html=seasonSummary('home')+(year===2027?metroStandings():'');
 const today=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Los_Angeles'});
 const next=upcoming.filter(g=>new Date(g.d+' 2027 23:59:59 GMT-0700').toLocaleDateString('sv-SE',{timeZone:'America/Los_Angeles'})>=today).slice(0,3);
 
