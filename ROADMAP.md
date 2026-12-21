@@ -1,5 +1,20 @@
 # Roadmap of Future Features
 
+## Recommended Priorities
+
+| Priority | Project | Effort |
+| ---: | --- | --- |
+| 1 | **College Commitments & Alumni** | Medium |
+| 2 | Automatically update 2027 scores and stats from Sportability | High |
+| 3 | Complete missing opponent logos | Low |
+| 4 | Championship History — photos, opponents, scores and box scores | Medium |
+| 5 | Historical team captains | Medium |
+| 6 | Resolve historical statistical discrepancies | Medium |
+| 7 | Mobile layout and print quality audit | Low |
+| 8 | Individual player headshots | High |
+
+The hourly Sportability update is deployed. Priority 2 still includes verifying the first live 2027 result through publication.
+
 ## Opponent Dossier
 
 Help Seattle Prep preview each varsity matchup from the schedule.
