@@ -369,7 +369,7 @@ function mapVenue2027(g){
 function scheduleView(list,y){
   const compact=location.hash.endsWith('/schedule/table');
   setPrintView(compact);
-  const icons=['<rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 9h18M9 9v12M15 9v12"/>','<path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1"/>'];
+  const icons=['<path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1"/>','<rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 9h18M9 9v12M15 9v12"/>'];
   const modes='<div class="scheduleModes" role="group" aria-label="Schedule view"><span aria-hidden="true">View<br>Type:</span>'+['Tile view','Table view'].map((name,i)=>
     '<a href="#'+y+'/schedule'+(i?'/table':'')+'" title="'+name+'" aria-label="'+name+'"'+(Boolean(i)===compact?' aria-current="page"':'')+'><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'+icons[i]+'</svg></a>').join('')+'</div>';
   if(!compact)return modes+tiles(list,y);
