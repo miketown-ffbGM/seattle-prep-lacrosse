@@ -73,8 +73,18 @@ def box(s,g,P):
 def main():
     games=list(schedule(get('schedule')))
     G=[g for g in games if 'g' in g]
-    if not G:return
-    P=roster(get('Rosters'))
+    P=roster(get('Rosters')) if G else []
+    standings=[]
+    try:
+        for r in rows(get('Standings')):
+            if r==['Region 3: Metro PV']:standings=['start']
+            elif standings:
+                if len(r)!=10:break
+                standings.append([r[0] if r[2] else '—',r[1],r[3].split()[0],r[4] if r[2] else '—'])
+    except (subprocess.CalledProcessError,IndexError):
+        standings=[]
+    standings=standings[1:]
+    if not any(r[1]=='Seattle Prep' for r in standings):standings=old.get('standings',[])
     assert [g['id'] for g in G[:len(old['games'])]]==[g['id'] for g in old['games']]
     for i,g in enumerate(G):
         g['i']=i
@@ -83,7 +93,7 @@ def main():
         if i<len(old['games']):
             assert not g['missing'] or old['games'][i]['missing']
             assert old['games'][i]['z']=={} or g['z']
-    out=dict(players=P,games=G,next=[g for g in games if 'time' in g])
+    out=dict(standings=standings,players=P,games=G,next=[g for g in games if 'time' in g])
     assert not re.search('[<>]',json.dumps(out))
     file.write_text('window.varsity='+json.dumps(out,ensure_ascii=False)+';\n')
 if __name__=='__main__':main()
