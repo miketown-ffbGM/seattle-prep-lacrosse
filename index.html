@@ -192,7 +192,7 @@ aside.staffHeading #sub{margin-top:10px}
 .seriesBook td:nth-child(2){text-align:center;color:#555}
 .seriesBook td:last-child{white-space:nowrap}
 .seriesBook td a{display:block}
-.metroGrid{align-items:start}
+.honorTabs{flex-wrap:wrap;gap:4px 18px}.metroGrid{align-items:start}
 .metroGroup h4{margin:16px 0 3px;color:var(--sp);font-size:14px}
 .metroRow:not([hidden]){display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #dde2eb;font-size:14px}
 .metroRow span{text-align:right;color:#535d70}
@@ -595,7 +595,7 @@ q('nav a[href="#2027/roster"]').className='active';
 q('#pageContent').innerHTML=selector('roster')+'<div class=card><h2>2027 varsity roster</h2><p>Sportability has not published the 2027 roster yet.</p><div class=row>'+jump(2026,'roster','View 2026 roster ›')+ext(src+'Rosters.asp?LgID=51133&Filter=345376','Sportability')+'</div></div>';
 return
 }
-if(page==='honors'){q('section small').textContent='Seattle Prep / Boys varsity';title='All-Metro Conference';sub=metro.length+' selections • '+new Set(metro.map(a=>a.uid)).size+' players • 2014–2026';html=metroPage()}
+if(page==='honors'){q('section small').textContent='Seattle Prep / Boys varsity';const set=honorSets.find(a=>a[0]===id)||honorSets[0];title=set[1].replace('&amp;','&');sub=set[2].length+' selections • '+new Set(set[2].map(a=>a.uid)).size+' players • '+set[4];html=metroPage(set)}
 else if(page==='records'){q('section small').textContent='Seattle Prep / Boys varsity';title='All-Time Records';sub=years.length+' varsity seasons • '+Math.min(...years)+'–'+Math.max(...years);html=recordView(id)}
 else if(page==='roster'){
 html='<input placeholder="Find a player by name, position or number" aria-label="Search roster" oninput="search(this.value)"><h2>Varsity · '+P.length+' players</h2>'+'<div id="rosterTable">'+rosterTable(0,1)+'</div>'
@@ -605,7 +605,7 @@ else if(page==='game'&&g){title='Box Score';sub='';html='<p>'+link('schedule','�
 else if(page==='player'&&p){title=p[1];sub=(p[0]==='—'?'Number unlisted':'#'+p[0])+' • '+(pos[p[2]]||p[2])+' • '+(p[3]?'Class of '+p[3]:year<=2013?'Class unlisted':'Box score entry');let z=goal(i,G)[0]>0;html='<p>'+link('roster','‹ Varsity roster')+'</p><h2>Season summaries</h2>'+career(p[5])+metroProfile(p[5])+'<h2 id=log>'+year+' game log</h2>'+coverage(G)+table('Opponent|Date|Result|G|A|PTS|GB'+(z?'|MIN|SV|Shots|GA|SV%|GAA':''),G.map(x=>[box(x)+(x.t==='Exhibition'?' (Exh.)':'')+(x.missing?' *':''),x.d,score(x),...(p[4][x.i]?stat(i,[x]).slice(1):Array(4).fill('—')),...(z?(x.z[i]?goal(i,[x]).slice(1):Array(6).fill('—')):[])]))+notes}
 else if(page==='coaches'){title='Coaching Staff';sub='2027 season • Seattle, Washington';html='<div class="staffList"><article><img src="staff/sam-bennett.svg" alt="Sam Bennett"><h3>Sam Bennett</h3><small>Program Head</small><p>Sam has led the program since 2022 and teaches mathematics at Seattle Prep.</p></article><article><img src="staff/ryan-sheldon.svg" alt="Ryan Sheldon"><h3>Ryan Sheldon</h3><small>Assistant Coach</small></article><article><img src="staff/cameron-cronk.svg" alt="Cameron Cronk"><h3>Cameron Cronk</h3><small>Assistant Coach</small></article></div><h2>2026 Coaching Staff</h2><a href="staff/coaches.svg" aria-label="View the full coaching staff photo"><img class="staffPhoto" src="staff/coaches.svg" alt="Seattle Prep coaching staff with the 2026 state championship trophy"></a>'+ext('https://www.seaprep.org/student-experience/athletics/teams/lacrosse-boys','Seattle Prep Athletics')}
 
-else if(page==='history'){html='<p>'+link('honors','All-Metro Conference honors ›')+'</p><h2>Varsity archive</h2><p>Choose a season to view its roster, results and statistics. Records include all listed games, including exhibitions. No 2020 schedule was supplied.</p>'+table('Season|Record|GF|GA|Roster|Statistics',years.map(y=>{let [r,a]=db[y];return [jump(y,'schedule',y+' ›'),rec(a),sum(a,'g'),sum(a,'b'),jump(y,'roster','Roster'),jump(y,'stats','Stats')]}))+'<p>'+link('records/team-all-time','Record by opponent ›')+' &nbsp; '+jump(2027,'schedule','2027 schedule ›')+'</p>'+audit()}
+else if(page==='history'){html='<p>'+link('honors','Varsity honors ›')+'</p><h2>Varsity archive</h2><p>Choose a season to view its roster, results and statistics. Records include all listed games, including exhibitions. No 2020 schedule was supplied.</p>'+table('Season|Record|GF|GA|Roster|Statistics',years.map(y=>{let [r,a]=db[y];return [jump(y,'schedule',y+' ›'),rec(a),sum(a,'g'),sum(a,'b'),jump(y,'roster','Roster'),jump(y,'stats','Stats')]}))+'<p>'+link('records/team-all-time','Record by opponent ›')+' &nbsp; '+jump(2027,'schedule','2027 schedule ›')+'</p>'+audit()}
 else{let last=G[G.length-1];title='Boys Lacrosse';sub='Varsity Panthers   /   Seattle, Washington';html='<div class=row><h2>Season Summary</h2>'+selector('home')+'</div>'+summary+'<div class=grid><div><h2>Last Game</h2><div class=card><small>'+last.d+' • '+last.v+' • '+last.t+'</small><div class=big>'+score(last)+'</div><div class=row>Seattle Prep vs. '+last.o.replace(/^at /,'')+' '+link('game/'+last.i,'Box score ›')+'</div></div></div><div><h2>Season Leaders</h2><div class=card>'+[1,2,4].map((k,j)=>{let n=fields(G,k)[0];if(n==null)return '<p>Statistics unavailable.</p>';return '<div class=row><small>'+['Goals','Assists','Ground balls'][j]+'</small>'+player(n)+'<b>'+stat(n,G)[k]+'</b></div>'}).join('')+'</div></div></div>';
 const today=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Los_Angeles'});
 const next=upcoming.filter(g=>new Date(g.d+' 2027 23:59:59 GMT-0700').toLocaleDateString('sv-SE',{timeZone:'America/Los_Angeles'})>=today).slice(0,3);
@@ -656,17 +656,45 @@ const metro=[[2014,"samkopf-2015","1M"],[2014,"claytoncomiskey-2014","HD"],[2015
   const i=db[y][0].findIndex(p=>p[5]===uid);
   return {y,uid,i,name:db[y][0][i][1],award:metroTeams[code[0]],position:metroPositions[code[1]]};
 });
+const earlyHonors={
+  2001:"1M Adam Sangeorzan|1M James Bangasser|1D Tyler Carr|2A Alex Aigner|2D Nick Heilbrunn|HG Joe Grant",
+  2002:"1M Tyler Carr|1M Adam Sangeorzan|1D Nick Heilbrunn|2A Erich Kunz|2M Alex Aigner|2M James Bangasser|2D Jerome Zeck|2G Joe Grant",
+  2003:"1A Andrew Parietti|1M Adam Sangeorzan|2M Alex Aigner",
+  2004:"1M Adam Sangeorzan|1D Austin Baruffi|2A Shane O'Neill|2A Andrew Parietti|2M Alex Aigner|HG Darren Pinney",
+  2005:"1A Andrew Parietti|1M Shane O'Neill",
+  2006:"2A Shane O'Neill|2M Andrew Parietti|HA Andrew Bjorkman",
+  2008:"CA Arthur Stacey|CA Peter Christiansen|CM David Schoettler|CM Patrick Slack|CD AJ Wilkens|CD Connor O'Boyle",
+  2009:"2M David Schoettler|HA Arthur Stacey",
+  2012:"SA Cassidy Miller|SM Sam Kopf|SD Matt Feider",
+  2013:"TM Sam Kopf"
+};
+const awardLabels={...metroTeams,C:'All-Central Team',S:'All-Metro South',T:'All-Metro'};
+const historical=Object.entries(earlyHonors).flatMap(([season,list])=>list.split('|').map(entry=>{
+  const y=+season,name=entry.slice(3),key=name.toLowerCase().replace(/[^a-z]/g,'');
+  const rosterYear=Math.max(y,2005),roster=db[rosterYear][0];
+  const i=roster.findIndex(p=>p[5].split('-')[0]===key);
+  return {y,name,i,rosterYear,uid:i<0?key:roster[i][5],award:awardLabels[entry[0]],position:metroPositions[entry[1]]};
+}));
+const honorSets=[
+  ['metro','All-Metro Conference',[...historical.filter(a=>a.y>=2012),...metro],'WHSBLA All-Metro and Region 3 selections. Lists for 2020 and 2021 are not on file.','2012–2026'],
+  ['state','All-State',historical.filter(a=>![2001,2008].includes(a.y)&&a.y<2012),'WHSBLA Division I and II All-State teams. Only years with Seattle Prep selections are shown.','1989–2013'],
+  ['regional','All-League &amp; All-Region',historical.filter(a=>[2001,2008].includes(a.y)),'Division B All-League and Division II All-Region selections.','2001 & 2008']
+];
 function metroProfile(uid){
-  const rows=metro.filter(a=>a.uid===uid).reverse();
-  return rows.length?'<h2>All-Metro Conference</h2>'+rows.map(a=>'<p>'+jump(a.y,'honors',a.y)+' · '+a.award+' · '+a.position+'</p>').join(''):'';
+  return honorSets.map(([key,label,list])=>{
+    const rows=list.filter(a=>a.uid===uid).reverse();
+    return rows.length?'<h2>'+label+'</h2>'+rows.map(a=>'<p>'+jump(a.rosterYear||a.y,'honors/'+key,a.y)+' · '+a.award+' · '+a.position+'</p>').join(''):'';
+  }).join('');
 }
-function metroPage(){
-  return '<div class="row"><h2>Seattle Prep honorees</h2><input type="search" placeholder="Find a player" aria-label="Find a player" oninput="filterMetro(this.value)"></div>'+
-    '<p class="recordNote">WHSBLA All-Metro and Region 3 selections. Lists for 2020 and 2021 are not on file.</p><div class="recordGrid individualGrid metroGrid">'+
-    years.filter(y=>metro.some(a=>a.y===y)).map(y=>'<div class="recordTile"><h3>'+y+'</h3>'+
-      Object.values(metroTeams).map(team=>{
-        const rows=metro.filter(a=>a.y===y&&a.award===team);
-        return rows.length?'<div class="metroGroup"><h4>'+team+'</h4>'+rows.map(a=>'<div class="metroRow">'+jump(y,'player/'+a.i,a.name)+'<span>'+a.position+'</span></div>').join('')+'</div>':'';
+function metroPage([key,label,list,note]){
+  const tabs='<div class="recordTabs honorTabs">'+honorSets.map(([k,t])=>'<a href="#'+year+'/honors/'+k+'" '+(key===k?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</div>';
+  const division=y=>key==='state'?(y===2002?' · Division II':' · Division I'):'';
+  return tabs+'<div class="row"><h2>Seattle Prep honorees</h2><input type="search" placeholder="Find a player" aria-label="Find a player" oninput="filterMetro(this.value)"></div>'+
+    '<p class="recordNote">'+note+' <a href="https://whsbla.org/archives/all-conference/" target="_blank" rel="noopener">WHSBLA archive ↗</a></p><div class="recordGrid individualGrid metroGrid">'+
+    [...new Set(list.map(a=>a.y))].sort((a,b)=>b-a).map(y=>'<div class="recordTile"><h3>'+y+division(y)+'</h3>'+
+      Object.values(awardLabels).map(team=>{
+        const rows=list.filter(a=>a.y===y&&a.award===team);
+        return rows.length?'<div class="metroGroup"><h4>'+team+'</h4>'+rows.map(a=>'<div class="metroRow">'+(a.i<0?'<strong>'+a.name+'</strong>':jump(a.rosterYear||y,'player/'+a.i,a.name))+'<span>'+a.position+'</span></div>').join('')+'</div>':'';
       }).join('')+'</div>').join('')+'</div><p id="metroEmpty" hidden>No matching players.</p>';
 }
 function filterMetro(value){
