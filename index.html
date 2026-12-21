@@ -129,11 +129,12 @@ header nav a:focus-visible{outline:2px solid white;outline-offset:-3px}
 .gameInfo span+span{border:0}
 .gameInfo span:first-child{font-weight:700}
 }
+@media(max-width:540px){.landing .award h2{letter-spacing:0}}
 .honors{padding:22px 3%;border-bottom:1px solid #dedede;background:white;text-align:center}
 .award,.award>div{display:flex;align-items:center;justify-content:center}
-.award{gap:22px;font:bold 15px/1.4 Arial,sans-serif;color:#414754}
-.award:first-child{color:var(--sp);font-size:clamp(18px,2vw,25px);font-weight:900}
-.award h2{font:inherit;letter-spacing:.04em;text-transform:uppercase;color:inherit;margin:0}
+.award{gap:22px;font-weight:700;font-size:15px;line-height:1.4;color:#414754}
+.award:first-child{color:var(--sp);font-size:clamp(18px,2vw,25px)}
+.award h2{font:inherit;font-family:Arial,sans-serif;letter-spacing:1.3px;text-transform:uppercase;color:inherit;margin:0}
 .award a{font:inherit;color:inherit}
 .award>div>*+*::before{content:'★';display:inline-block;vertical-align:middle;margin:0 1.1em;color:var(--sp);font-size:.58em}
 .award+.award{margin-top:10px}
@@ -148,7 +149,7 @@ header nav a:focus-visible{outline:2px solid white;outline-offset:-3px}
 .staffList h3{font-size:clamp(20px,2vw,26px);margin:15px 14px 4px}
 .staffList small{display:block;color:var(--sp);margin:0 14px 16px}
 .staffList p{margin:0 14px 16px}
-@media(max-width:760px){.award{flex-direction:column;gap:3px;font-size:14px}.award:first-child{font-size:clamp(16px,4.6vw,20px)}.honors{padding:16px 2%}.award>div>*+*::before{margin:0 .72em}.staffList{gap:10px}}
+@media(max-width:760px){.award h2{letter-spacing:.4px}.award{flex-direction:column;gap:3px;font-size:14px}.award:first-child{font-size:clamp(16px,4.6vw,20px)}.honors{padding:16px 2%}.award>div>*+*::before{margin:0 .72em}.staffList{gap:10px}}
 @media(max-width:620px){.staffList{grid-template-columns:1fr}.staffList article{display:grid;grid-template-columns:34% 1fr;grid-template-rows:auto auto 1fr}.staffList img{grid-row:1/4;height:auto;align-self:center;border:0;border-right:3px solid var(--sp)}.staffList p{font-size:13px;line-height:1.35}.staffList small{font-size:10px;margin-bottom:8px}}
 aside.staffHeading section{padding-bottom:clamp(38px,4vw,56px)}
 aside.staffHeading #sub{margin-top:10px}
