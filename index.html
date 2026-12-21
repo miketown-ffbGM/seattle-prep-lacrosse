@@ -227,7 +227,11 @@ aside.staffHeading #sub{margin-top:10px}
 @media print{
  body.printable{background:white;color:black;font:10pt Arial,sans-serif}
  .printable :is(header,#landing,#socialWall,#homeFoot,footer,#printView,.recordTabs,.recordPeriods,.recordBack,.periodRow,.tabs,.recordTile>a,#pageContent>a,input,select,button),
+ .printable [data-view="roster"]>.row:first-child,
+ .printable [data-view="roster"]>h2,
+ .printable #rosterTable th button span,
  .printable [data-view="stats"]>.row:first-child{display:none!important}
+ .printable #rosterTable th button{display:inline!important;margin:0;padding:0;color:inherit}
  .printable aside,.printable main,.printable aside section{max-width:none;width:auto;margin:0;padding:0;overflow:visible}
  .printable aside section:before{content:"Seattle Prep Lacrosse";display:block;margin-bottom:7pt;font-weight:bold}
  .printable aside h1{font-size:16pt;line-height:1.2;letter-spacing:1px}
@@ -654,6 +658,12 @@ function printContext(){
  const content=q('#pageContent');
  if(q('#printView').hidden)return;
  const details=[...content.querySelectorAll('.recordTabs [aria-current],.recordPeriods [aria-current],.periodRow option:checked,.tabs .on')].map(el=>el.textContent);
+ if(content.dataset.view==='roster'){
+   const count=content.querySelectorAll('#rosterTable tbody tr:not([hidden])').length;
+   const query=content.querySelector('[aria-label="Search roster"]').value.trim();
+   details.push(count+(count===1?' player':' players'));
+   if(query)details.push('Search: '+query);
+ }
  const search=content.querySelector('input[type=search]');
  if(search?.value.trim())details.push('Opponent: '+search.value.trim());
  content.dataset.printContext=details.join('  •  ');
@@ -699,6 +709,7 @@ return
 if(page==='honors'){q('section small').textContent='Seattle Prep / Boys varsity';const set=honorSets.find(a=>a[0]===id)||honorSets[0];title=set[1].replace('&amp;','&');sub=set[2].length+' selections • '+new Set(set[2].map(a=>a.uid)).size+' players • '+set[4];html=metroPage(set)}
 else if(page==='records'){q('section small').textContent='Seattle Prep / Boys varsity';title='All-Time Records';sub=years.length+' varsity seasons • '+Math.min(...years)+'–'+Math.max(...years);html=recordView(id)}
 else if(page==='roster'){
+setPrintView(P.length>0);
 html='<input placeholder="Find a player by name, position or number" aria-label="Search roster" oninput="search(this.value)"><h2>Varsity · '+P.length+' Players</h2>'+'<div id="rosterTable">'+rosterTable(0,1)+'</div>'
 }else if(page==='schedule'){html=summary+tabs+(year<=2003?'<p>Seattle Prep competed as the Panthers. Playoff rounds are inferred from the schedule and standings.</p>':'')+coverage(a)+scheduleView(a,year)+legend}
 else if(page==='stats'){html=tabs+coverage(a)+metrics([['Record',rec(a)],['Goals',sum(a,'g')],['Assists',sum(ids.map(j=>stat(j,a)),2)],['Ground Balls',sum(ids.map(j=>stat(j,a)),4)]])+'<h2>Field Statistics</h2>'+buttons(['Goals','Assists','Points','Ground Balls'],sort-1,'order')+table('Player|'+fh,fields(a,sort).map(j=>[player(j),...stat(j,a)]))+goalTable(a)+legend+notes}
