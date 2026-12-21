@@ -252,9 +252,12 @@ aside.staffHeading #sub{margin-top:10px}
 .leaderRows .row a{text-align:left;overflow-wrap:anywhere}
 .leaderRows .row b{text-align:center;font-variant-numeric:tabular-nums}
 .nextGames :is(th,td),.scheduleText :is(th,td){text-align:left}
-.scheduleModes{display:flex;gap:5px;margin:15px 0}
-.scheduleModes a{border:1px solid var(--sp);border-radius:6px;padding:8px 14px;font-size:14px}
-.scheduleModes a[aria-current],.scheduleModes a:hover{background:var(--sp);color:white;text-decoration:none}
+.scheduleModes{display:flex;align-items:center;gap:8px;margin:15px 0;color:#626262;font-size:14px;line-height:1.4}
+.scheduleModes span{margin-right:6px}
+.scheduleModes a{display:grid;place-items:center;width:48px;height:48px;border-radius:10px;background:#e9e9e9;color:#626262}
+.scheduleModes a:hover{background:#ddd}
+.scheduleModes a[aria-current]{background:var(--sp);color:white}
+.scheduleModes a:focus-visible{outline:2px solid var(--sp);outline-offset:3px}
 @media print{
  .printable [data-view="schedule"] :is(.tools,.scheduleModes,.mapVenue svg),.printable [data-view="schedule"]>.row:first-child{display:none!important}
  .printable .scheduleText :is(th,td){padding:4pt 3pt;font-size:9pt}
@@ -366,8 +369,9 @@ function mapVenue2027(g){
 function scheduleView(list,y){
   const compact=location.hash.endsWith('/schedule/table');
   setPrintView(compact);
-  const modes='<div class="scheduleModes">'+['Tiles','Table View'].map((name,i)=>
-    '<a href="#'+y+'/schedule'+(i?'/table':'')+'"'+(Boolean(i)===compact?' aria-current="page"':'')+'>'+name+'</a>').join('')+'</div>';
+  const icons=['<path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1"/>','<rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 9h18M9 9v12M15 9v12"/>'];
+  const modes='<div class="scheduleModes" role="group" aria-label="Schedule view"><span aria-hidden="true">View<br>Type:</span>'+['Tile view','Table view'].map((name,i)=>
+    '<a href="#'+y+'/schedule'+(i?'/table':'')+'" title="'+name+'" aria-label="'+name+'"'+(Boolean(i)===compact?' aria-current="page"':'')+'><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">'+icons[i]+'</svg></a>').join('')+'</div>';
   if(!compact)return modes+tiles(list,y);
   return modes+'<div class="scheduleText">'+table('Date|Opponent|Site|Location|Type|'+(y===2027?'Time (PT)':'Result'),list.map(g=>{
     const date=new Date(g.d+', '+y+' 12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
