@@ -226,8 +226,50 @@ q('nav a[href="#2027/schedule"]').className='active';
 let games=upcoming.filter(g=>[true,!g.o.startsWith('at '),g.o.startsWith('at '),g.t==='League',g.t==='Nonleague'][filter]);
 q('#pageContent').innerHTML=selector('schedule')+'<div class=tools>'+buttons(['All games','Home','Away','League','Nonleague'],filter,'change')+ext('https://secure.sportability.com/spx/leagues/vCalExport.asp?LgID=51133&Filter=345376','Add to calendar')+'</div>'+tiles(games,2027)+'<footer>Schedule as of December 19, 2026 · '+ext(src+'schedule.asp?LgID=51133&Filter=345376','Sportability')+'</footer>'
 }
-function rankRecords(rows){
-  rows.sort((a,b)=>b.value-a.value||b.y-a.y||a.name.localeCompare(b.name));
+function teamBoards(seasons,games){
+  const boards=[];
+  function board(type,key,label,items,metric,low=false,average=false){
+    const rows=rankRecords(items.map(r=>({...r,value:metric(r)})),low);
+    boards.push({type,slug:type+'-'+key,label,rows,average});
+  }
+  const season=(key,label,metric,low,average)=>board('season',key,label,seasons,metric,low,average);
+  season('wins','Most Wins',r=>r.wins);
+  season('fewest-wins','Fewest Wins',r=>r.wins,true);
+  season('losses','Most Losses',r=>r.losses);
+  season('fewest-losses','Fewest Losses',r=>r.losses,true);
+  season('goals','Most Goals',r=>r.goals);
+  season('allowed','Most Goals Allowed',r=>r.allowed);
+  season('scoring-average','Most Goals Scored per Game',r=>r.goals/r.gp,false,true);
+  season('fewest-scored-average','Fewest Goals Scored per Game',r=>r.goals/r.gp,true,true);
+  season('fewest-allowed-average','Fewest Goals Allowed per Game',r=>r.allowed/r.gp,true,true);
+  board('team','goals','Most Goals',games,r=>r.goals);
+  board('team','allowed','Most Goals Allowed',games,r=>r.g.b);
+  board('team','fewest-allowed','Fewest Goals Allowed',games,r=>r.g.b,true);
+
+  const day=r=>Date.parse(r.g.d+', '+r.y);
+  const timeline=games.slice().sort((a,b)=>day(a)-day(b)||a.g.i-b.g.i);
+  for(const [key,label] of [['winning','Winning'],['losing','Losing'],['home','Home Winning'],['away','Away Winning']]){
+    const runs=[];
+    let run=null;
+    for(const item of timeline){
+      const {g,y}=item,away=g.o.startsWith('at ');
+      if((key==='home'&&away)||(key==='away'&&!away))continue;
+      if(key==='losing'?g.g>=g.b:g.g<=g.b){run=null;continue}
+      if(!run){
+        run={start:item,value:0,name:g.o};
+        runs.push(run);
+      }
+      run.value++;
+      run.end=item;
+      run.y=y;
+    }
+    if(run)run.current=true;
+    boards.push({type:'runs',slug:'team-'+key+'-streak',label:'Longest '+label+' Streak',rows:rankRecords(runs)});
+  }
+  return boards;
+}
+function rankRecords(rows,low=false){
+  rows.sort((a,b)=>(low?a.value-b.value:b.value-a.value)||b.y-a.y||a.name.localeCompare(b.name));
   let rank=0;
   return rows.map((r,i)=>{
     const same=i>0&&rows[i-1].value===r.value;
@@ -283,7 +325,7 @@ function buildRecords(){
     const [roster,results]=db[y];
     const seasonRows=roster.map((p,j)=>({name:p[1],y,j,goals:0,assists:0,points:0,gb:0,saves:0,gp:0}));
     playerSeasons.push(...seasonRows);
-    seasons.push({name:String(y),y,wins:results.filter(g=>g.g>g.b).length,goals:sum(results,'g'),record:rec(results),gp:results.length});
+    seasons.push({name:String(y),y,losses:results.filter(g=>g.g<g.b).length,allowed:sum(results,"b"),wins:results.filter(g=>g.g>g.b).length,goals:sum(results,'g'),record:rec(results),gp:results.length});
     for(const g of results){
       const game={name:g.o,y,g,goals:g.g};
       games.push(game);
@@ -312,43 +354,50 @@ function buildRecords(){
     if(key!=='gp')add('game',key,label,performances);
   }
   groups.push(...streakRecords(db));
-  add('season','wins','Most Wins',seasons);
-  add('season','goals','Most Goals',seasons);
-  add('team','goals','Most Goals',games);
-  return groups;
+  return groups.concat(teamBoards(seasons.filter(r=>r.gp),games));
 }
 let recordGroups;
 function recordView(id){
   recordGroups??=buildRecords();
   const selected=recordGroups.find(x=>x.slug===id);
-  const team=id==='team'||['season','team'].includes(selected?.type);
+  const team=id==='team'||['season','team','runs'].includes(selected?.type);
   const periods=[['career','All-Time Career'],['single-season','Single Season'],['game','Single Game']];
   const activePeriod=periods.find(([key])=>key===(selected?.type||id))||periods[0];
   const path='records/'+(team?'team':activePeriod[0]);
   const back=link(path,'‹ '+(team?'Team':activePeriod[1])+' Records');
   const primary='<div class="recordTabs">'+['Individual','Team'].map((t,i)=>'<a href="#'+year+'/records/'+t.toLowerCase()+'" '+(i===Number(team)?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</div>';
   const tabs=primary+(team?'':'<div class="recordPeriods" role="group" aria-label="Individual record period">'+periods.map(([key,label])=>'<a href="#'+year+'/records/'+key+'"'+(key===activePeriod[0]?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</div>');
-  const note='<p class="recordNote">Includes exhibitions and all available varsity results since 2005. No 2020 season is on file. '+(team?'Team goals use final scores.':'Individual totals use available box scores. Games played counts field and goalie appearances once per game. Missing stats can lower totals.')+'</p>';
+  const note='<p class="recordNote">Includes exhibitions and all available varsity results since 2005. No 2020 season is on file. '+(team?'Team totals include forfeits and use final scores. Averages use all results and are ranked before rounding. Results for 1900–2004 are unavailable.':'Individual totals use available box scores. Games played counts field and goalie appearances once per game. Missing stats can lower totals.')+'</p>';
   const mainLink=r=>jump(r.y,r.j!=null?'player/'+r.j:r.g?'game/'+r.g.i:'schedule',r.name);
   const span=r=>r.first===r.y?r.y:r.first+'–'+r.y;
   const date=r=>r.g.d+', '+r.y;
   const streakNote='<p class="recordNote">Scoring streaks require at least one goal, assist or point in the selected category each game. '+(activePeriod[0]==='career'?'Consecutive Games Played counts a field or goalie entry once per game, even with zero stats. ':'')+'Forfeits are skipped. Missing box scores or player entries break a streak. '+(activePeriod[0]==='career'?'Career streaks can continue from the final game of one season through the opener of the next.':'Single-season streaks reset each year.')+' Each player’s longest run is shown, with the latest shown for equal lengths.</p>';
   const endLabel=e=>e.y===2026&&e.g.d==='May 23'?'Current':date(e);
   const endpoint=(e,label=date(e))=>jump(e.y,'game/'+e.g.i,label);
+  const runNote='<p class="recordNote">Streaks continue across seasons. A tie ends a streak. Home and away streaks count only games with that schedule designation. Current means the streak was intact at the latest qualifying result.</p>';
+  const runEnd=r=>endpoint(r.end,r.current?'Current':date(r.end));
+  const display=(x,r)=>x.average?r.value.toFixed(2):r.value;
   const meta=r=>r.start?date(r.start)+' – '+endLabel(r.end):r.g?date(r)+' · '+(r.j!=null?jump(r.y,'game/'+r.g.i,r.g.o):score(r.g)):r.first?span(r):r.j!=null?r.y:r.record;
   if(selected){
     const {type,label,rows}=selected;
+    if(type==='runs'){
+      const lines=rows.map(r=>[r.rank,endpoint(r.start),r.start.g.o,runEnd(r),r.end.g.o,'<b>'+display(selected,r)+'</b>']);
+      return tabs+'<div class="recordBack">'+back+'</div><h2>'+label+'</h2>'+table('Rank|First game|Opponent|Last game|Opponent|Games',lines)+runNote+note+back;
+    }
     const title=({career:'All-Time','single-season':'Single-Season',game:'Single-Game',season:'Single Season ·',team:'Single Game ·'})[type]+' '+label;
     if(selected.streak){
-      const lines=rows.map(r=>[r.rank,mainLink(r),endpoint(r.start),endpoint(r.end,endLabel(r.end)),'<b>'+r.value+'</b>']);
+      const lines=rows.map(r=>[r.rank,mainLink(r),endpoint(r.start),endpoint(r.end,endLabel(r.end)),'<b>'+display(selected,r)+'</b>']);
       return tabs+'<div class="recordBack">'+back+'</div><h2>'+label+'</h2>'+table('Rank|Player|First game|Last game|Games',lines)+streakNote+back;
     }
     const head={career:'Player|Seasons','single-season':'Player|Season',game:'Player|Opponent|Date',season:'Season|Record|GP',team:'Opponent|Date|Result'}[type];
-    const body=rows.map(r=>[r.rank,mainLink(r),...(type==='career'?[span(r)]:type==='single-season'?[jump(r.y,'player/'+r.j+'/log',r.y)]:type==='season'?[r.record,r.gp]:type==='team'?[date(r),score(r.g)]:[jump(r.y,'game/'+r.g.i,r.g.o),date(r)]),'<b>'+r.value+'</b>']);
-    return tabs+'<div class="recordBack">'+back+'</div><h2>'+title+'</h2>'+table('Rank|'+head+'|'+label.replace('Most ',''),body)+note+back;
+    const body=rows.map(r=>[r.rank,mainLink(r),...(type==='career'?[span(r)]:type==='single-season'?[jump(r.y,'player/'+r.j+'/log',r.y)]:type==='season'?[r.record,r.gp]:type==='team'?[date(r),score(r.g)]:[jump(r.y,'game/'+r.g.i,r.g.o),date(r)]),'<b>'+display(selected,r)+'</b>']);
+    return tabs+'<div class="recordBack">'+back+'</div><h2>'+title+'</h2>'+table('Rank|'+head+'|'+label.replace(/^(Most|Fewest) /,''),body)+note+back;
   }
   function tile(x){
-    return '<div class="recordTile"><h3>'+x.label+'</h3>'+x.rows.slice(0,3).map(r=>'<div class="recordLine"><b>'+r.rank+'</b><div>'+mainLink(r)+'<div class="recordMeta">'+meta(r)+'</div></div><strong>'+r.value+'</strong></div>').join('')+link('records/'+x.slug,'View top '+x.rows.length+' ›')+'</div>';
+    if(x.type==='runs'){
+      return '<div class="recordTile"><h3>'+x.label+'</h3>'+x.rows.slice(0,3).map(r=>'<div class="recordLine"><b>'+r.rank+'</b><div>'+endpoint(r.start)+' – '+runEnd(r)+'<div class="recordMeta">'+r.start.g.o+' → '+r.end.g.o+'</div></div><strong>'+r.value+'</strong></div>').join('')+link('records/'+x.slug,'View top '+x.rows.length+' ›')+'</div>';
+    }
+    return '<div class="recordTile"><h3>'+x.label+'</h3>'+x.rows.slice(0,3).map(r=>'<div class="recordLine"><b>'+r.rank+'</b><div>'+mainLink(r)+'<div class="recordMeta">'+meta(r)+'</div></div><strong>'+display(x,r)+'</strong></div>').join('')+link('records/'+x.slug,'View top '+x.rows.length+' ›')+'</div>';
   }
   if(!team){
     const items=recordGroups.filter(x=>x.type===activePeriod[0]);
@@ -356,8 +405,8 @@ function recordView(id){
     const streaks=items.filter(x=>x.streak);
     return tabs+grid(items.filter(x=>!x.streak))+(streaks.length?'<h2>Streaks</h2>'+grid(streaks)+streakNote:'')+note;
   }
-  const columns=[['season','Single Season'],['team','Single Game']];
-  return tabs+'<div class="recordGrid">'+columns.map(([type,title])=>'<div><h2>'+title+'</h2>'+recordGroups.filter(x=>x.type===type).map(tile).join('')+'</div>').join('')+'</div>'+note;
+  const sections=[['runs','Streaks'],['season','Single Season'],['team','Single Game']];
+  return tabs+sections.map(([type,title])=>'<h2>'+title+'</h2><div class="recordGrid individualGrid">'+recordGroups.filter(x=>x.type===type).map(tile).join('')+'</div>'+(type==='runs'?runNote:'')).join('')+note;
 }
 function render(){
 let legend='';let [yy,page,id]=location.hash.slice(1).split('/');
