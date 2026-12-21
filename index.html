@@ -377,9 +377,13 @@ const mapVenues2027={
   'Kohler Field':'Kohler Field, O’Dea, Seattle, WA',
   'Mercer Island HS':'Mercer Island High School, Mercer Island, WA'
 };
+// Manual map overrides live outside the hourly Sportability feed.
+const campusMaps2027={
+  '1728613':['St. Francis HS, Mountain View, CA','Saint Francis High School, 1885 Miramonte Ave, Mountain View, CA'],
+  '1728614':['Marin Catholic HS, Kentfield, CA','Marin Catholic High School, 675 Sir Francis Drake Blvd, Kentfield, CA']
+};
 function mapVenue2027(g){
-  const campus=g.id===1728613?['St. Francis HS, Mountain View, CA','Saint Francis High School, 1885 Miramonte Ave, Mountain View, CA']:
-    g.id===1728614?['Marin Catholic HS, Kentfield, CA','Marin Catholic High School, 675 Sir Francis Drake Blvd, Kentfield, CA']:null;
+  const campus=campusMaps2027[String(g.id)];
   const [label,place]=campus||[g.v,mapVenues2027[g.v]];
   if(!place)return label||'Venue TBD';
   return '<a class="mapVenue" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(place)+'" aria-label="'+label+' — open Google Maps in a new tab">'+label+' <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3H2v11h11v-4M9 2h5v5M14 2 7 9"/></svg></a>';
@@ -739,7 +743,7 @@ const today=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Los_Angeles
 const next=upcoming.filter(g=>new Date(g.d+' 2027 23:59:59 GMT-0700').toLocaleDateString('sv-SE',{timeZone:'America/Los_Angeles'})>=today).slice(0,3);
 
 html+='<div class=row><h2>Next 3 Games</h2>'+jump(2027,'schedule','Full 2027 schedule ›')+'</div>'+
-(next.length?'<div class="nextGames">'+table('Date|Opponent|Location|Time (PT)',next.map(g=>[g.d+', 2027',g.o.startsWith('at ')?g.o:'vs. '+g.o,g.v,g.time]))+'</div>':'<p>No upcoming games listed.</p>');}
+(next.length?'<div class="nextGames">'+table('Date|Opponent|Location|Time (PT)',next.map(g=>[g.d+', 2027',g.o.startsWith('at ')?g.o:'vs. '+g.o,mapVenue2027(g),g.time]))+'</div>':'<p>No upcoming games listed.</p>');}
 document.body.classList.toggle('landing',!page||(page==='home'&&year===years[0]));q('aside h1').textContent=title;q('#sub').textContent=sub;q('#sub').classList.toggle('resultHeader',page==='game'&&!!g);if(page==='game'&&g)q('#sub').innerHTML=gameHeader(g,year);q('#pageContent').innerHTML=(!page||page==='home'||page==='history'||page==='honors'||page==='coaches'||page==='records'?'':selector(page,p))+html+(page==='honors'||page==='coaches'||page==='records'?'<footer>Seattle Prep Lacrosse</footer>':'<footer>Seattle Prep Lacrosse &nbsp; / &nbsp; '+year+' varsity &nbsp; · &nbsp; '+ext(source(year),'Sportability')+'</footer>');if(home)q('#homeFoot').append(q('#pageContent footer'));let active=q('nav a[href="#'+(['roster','player','game','schedule'].includes(page)?2027:year)+'/'+(page==='player'?'roster':page==='game'?'schedule':page==='honors'?'history':Object.keys(nav).includes(page)?page:'home')+'"]');if(active)active.className='active'
 }
 function rosterTable(column,direction){
