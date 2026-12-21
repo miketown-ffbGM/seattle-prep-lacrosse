@@ -360,13 +360,14 @@ let recordGroups;
 function recordView(id){
   recordGroups??=buildRecords();
   const selected=recordGroups.find(x=>x.slug===id);
-  const team=id==='team'||['season','team','runs'].includes(selected?.type);
-  const periods=[['career','All-Time Career'],['single-season','Single Season'],['game','Single Game']];
-  const activePeriod=periods.find(([key])=>key===(selected?.type||id))||periods[0];
-  const path='records/'+(team?'team':activePeriod[0]);
-  const back=link(path,'‹ '+(team?'Team':activePeriod[1])+' Records');
+  const teamPeriods=[['team-streaks','Streaks','runs'],['team-season','Single Season','season'],['team-game','Single Game','team']];
+  const team=id==='team'||teamPeriods.some(([key,,type])=>key===id||type===selected?.type);
+  const periods=team?teamPeriods:[['career','All-Time Career','career'],['single-season','Single Season','single-season'],['game','Single Game','game']];
+  const activePeriod=periods.find(([key,,type])=>selected?type===selected.type:key===id)||periods[0];
+  const path='records/'+activePeriod[0];
+  const back=link(path,'‹ '+(team?'Team ':'')+activePeriod[1]+(activePeriod[2]==='runs'?'':' Records'));
   const primary='<div class="recordTabs">'+['Individual','Team'].map((t,i)=>'<a href="#'+year+'/records/'+t.toLowerCase()+'" '+(i===Number(team)?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</div>';
-  const tabs=primary+(team?'':'<div class="recordPeriods" role="group" aria-label="Individual record period">'+periods.map(([key,label])=>'<a href="#'+year+'/records/'+key+'"'+(key===activePeriod[0]?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</div>');
+  const tabs=primary+'<div class="recordPeriods" role="group" aria-label="'+(team?'Team':'Individual')+' record period">'+periods.map(([key,label])=>'<a href="#'+year+'/records/'+key+'"'+(key===activePeriod[0]?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</div>';
   const note='<p class="recordNote">Includes exhibitions and all available varsity results since 2005. No 2020 season is on file. '+(team?'Team totals include forfeits and use final scores. Averages use all results and are ranked before rounding. Results for 1900–2004 are unavailable.':'Individual totals use available box scores. Games played counts field and goalie appearances once per game. Missing stats can lower totals.')+'</p>';
   const mainLink=r=>jump(r.y,r.j!=null?'player/'+r.j:r.g?'game/'+r.g.i:'schedule',r.name);
   const span=r=>r.first===r.y?r.y:r.first+'–'+r.y;
@@ -399,14 +400,11 @@ function recordView(id){
     }
     return '<div class="recordTile"><h3>'+x.label+'</h3>'+x.rows.slice(0,3).map(r=>'<div class="recordLine"><b>'+r.rank+'</b><div>'+mainLink(r)+'<div class="recordMeta">'+meta(r)+'</div></div><strong>'+display(x,r)+'</strong></div>').join('')+link('records/'+x.slug,'View top '+x.rows.length+' ›')+'</div>';
   }
-  if(!team){
-    const items=recordGroups.filter(x=>x.type===activePeriod[0]);
-    const grid=rows=>'<div class="recordGrid individualGrid">'+rows.map(tile).join('')+'</div>';
-    const streaks=items.filter(x=>x.streak);
-    return tabs+grid(items.filter(x=>!x.streak))+(streaks.length?'<h2>Streaks</h2>'+grid(streaks)+streakNote:'')+note;
-  }
-  const sections=[['runs','Streaks'],['season','Single Season'],['team','Single Game']];
-  return tabs+sections.map(([type,title])=>'<h2>'+title+'</h2><div class="recordGrid individualGrid">'+recordGroups.filter(x=>x.type===type).map(tile).join('')+'</div>'+(type==='runs'?runNote:'')).join('')+note;
+  const items=recordGroups.filter(x=>x.type===activePeriod[2]);
+  const grid=rows=>'<div class="recordGrid individualGrid">'+rows.map(tile).join('')+'</div>';
+  if(team)return tabs+grid(items)+(activePeriod[2]==='runs'?runNote:'')+note;
+  const streaks=items.filter(x=>x.streak);
+  return tabs+grid(items.filter(x=>!x.streak))+(streaks.length?'<h2>Streaks</h2>'+grid(streaks)+streakNote:'')+note;
 }
 function render(){
 let legend='';let [yy,page,id]=location.hash.slice(1).split('/');
