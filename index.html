@@ -848,7 +848,7 @@ return
 }
 if(page==='honors'&&id==='all'){
  q('section small').textContent='Seattle Prep / Boys varsity';
- title='All Honors';sub=allSelections.length+' selections • '+allSelections.at(-1).y+'–'+allSelections[0].y;
+ title='Complete List';sub=allSelections.length+' selections • '+allSelections.at(-1).y+'–'+allSelections[0].y;
  html=honorsSummary()
 }
 else if(page==='honors'){q('section small').textContent='Seattle Prep / Boys varsity';const set=honorSets.find(a=>a[0]===id)||honorSets[0];title=set[1].replace('&amp;','&');sub=set[2].length+' selections • '+new Set(set[2].map(a=>a.uid)).size+' players • '+set[4];html=metroPage(set)}
@@ -867,7 +867,7 @@ else if(page==='history'&&id==='championships'){
  q('section small').textContent='Seattle Prep / Boys varsity';title='Championship History';sub='Five State Championships';
  html='<div class="championshipBack">'+link('history','‹ History')+'</div>'+championshipNav()+championshipYears.map(championshipCard).join('')
 }
-else if(page==='history'){html='<h2>Honors</h2><div class="historyHonors">'+link('honors/all','All Honors')+honorSets.map(([key,label])=>link('honors/'+key,label)).join('')+'</div>'+ '<h2>'+link('history/championships','Championship History ›')+'</h2>'+championshipNav()+seasonSummary('history')+'<h2 id="varsityArchive">Varsity Archive</h2><p>Choose a season to view its roster, results and statistics. Records include all listed games, including exhibitions. No 2020 schedule was supplied.</p>'+table('Season|Record|GF|GA|Roster|Statistics',years.map(y=>{let [r,a]=db[y];return [jump(y,'schedule',y+' ›'),rec(a),sum(a,'g'),sum(a,'b'),jump(y,'roster','Roster'),jump(y,'stats','Stats')]}))+'<p>'+link('records/team-all-time','Record by opponent ›')+' &nbsp; '+jump(2027,'schedule','2027 schedule ›')+'</p>'+audit()}
+else if(page==='history'){html='<h2>Honors</h2><div class="historyHonors">'+honorMenu.map(([key,label])=>link('honors/'+key,label)).join('')+'</div>'+ '<h2>'+link('history/championships','Championship History ›')+'</h2>'+championshipNav()+seasonSummary('history')+'<h2 id="varsityArchive">Varsity Archive</h2><p>Choose a season to view its roster, results and statistics. Records include all listed games, including exhibitions. No 2020 schedule was supplied.</p>'+table('Season|Record|GF|GA|Roster|Statistics',years.map(y=>{let [r,a]=db[y];return [jump(y,'schedule',y+' ›'),rec(a),sum(a,'g'),sum(a,'b'),jump(y,'roster','Roster'),jump(y,'stats','Stats')]}))+'<p>'+link('records/team-all-time','Record by opponent ›')+' &nbsp; '+jump(2027,'schedule','2027 schedule ›')+'</p>'+audit()}
 else{title='Boys Lacrosse';sub='Varsity Panthers   /   Seattle, Washington';html=nextGameCard()+seasonSummary('home')+(year===2027?metroStandings():'');}
 document.body.classList.toggle('landing',!page||(page==='home'&&year===years[0]));q('aside h1').textContent=title;q('#sub').textContent=sub;q('#sub').classList.toggle('resultHeader',page==='game'&&!!g);if(page==='game'&&g)q('#sub').innerHTML=gameHeader(g,year);q('#pageContent').innerHTML=(!page||page==='home'||page==='history'||page==='honors'||page==='coaches'||page==='beyond-prep'||page==='records'?'':selector(page,p))+html+(page==='honors'||page==='coaches'||page==='beyond-prep'||page==='records'?'<footer>Seattle Prep Lacrosse</footer>':'<footer>Seattle Prep Lacrosse &nbsp; / &nbsp; '+year+' varsity &nbsp; · &nbsp; '+ext(source(year),'Sportability')+'</footer>');if(home)q('#homeFoot').append(q('#pageContent footer'));let active=q('nav a[href="#'+(['roster','player','game','schedule'].includes(page)?2027:year)+'/'+(page==='player'?'roster':page==='game'?'schedule':page==='honors'?'history':Object.keys(nav).includes(page)?page:'home')+'"]');if(active)active.className='active'
 }
@@ -970,6 +970,7 @@ function metroProfile(uid){
   }).join('');
   return cards?'<div class="summaryCards playerHonors">'+cards+'</div>':'';
 }
+const honorMenu=[...honorSets.filter(([k])=>k==='all-american'),...honorSets.filter(([k])=>k!=='all-american'),['all','Complete List']];
 const allSelections=honorSets.flatMap(([key,label,list])=>list.map(a=>{
  const category=key==='regional'?(a.y===2001?'All-League':'All-Region'):key==='metro'?'All-Metro':label;
  const honor=key==='all-american'?a.award.slice(0,-1):a.award.startsWith('All-Metro')?a.award:category+' · '+a.award;
@@ -990,7 +991,7 @@ function filterHonors(){
  q('#noHonors').hidden=count>0
 }
 function honorsNav(key){
- return '<div class="recordTabs honorTabs">'+[['all','All Honors'],...honorSets].map(([k,t])=>'<a href="#'+year+'/honors/'+k+'" '+(key===k?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</div>';
+ return '<div class="recordTabs honorTabs">'+honorMenu.map(([k,t])=>'<a href="#'+year+'/honors/'+k+'" '+(key===k?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</div>';
 }
 function metroPage([key,label,list,note]){
   const tabs=honorsNav(key);
