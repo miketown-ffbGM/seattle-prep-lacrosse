@@ -6,7 +6,7 @@
 | ---: | --- | --- |
 | 1 | **College Commitments & Alumni** | Medium |
 | 2 | Automatically update 2027 scores and stats from Sportability | High |
-| 3 | Complete missing opponent logos | Low |
+| 3 | **Complete** — Opponent logos. Keep **N** for Northshore. No logo is needed. | Low |
 | 4 | Championship History — photos, opponents, scores and box scores | Medium |
 | 5 | Historical team captains | Medium |
 | 6 | Resolve historical statistical discrepancies | Medium |
