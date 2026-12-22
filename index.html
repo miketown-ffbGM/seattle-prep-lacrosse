@@ -289,6 +289,7 @@ aside.staffHeading #sub{margin-top:10px}
   header nav a:nth-child(n+6){flex-basis:30%}
   :root{scroll-padding-top:136px}
 }
+.championshipBack{padding:24px 0 16px;line-height:1.4}
 .titleRun{background:white;border:1px solid #d8dce3;border-top:5px solid var(--sp);border-radius:12px;overflow:hidden;margin:24px 0;scroll-margin-top:24px}
 .titleRun h2{margin:0;font-size:clamp(23px,4vw,34px)}
 .titleRun>img{width:100%;height:auto;display:block}
@@ -818,7 +819,7 @@ else if(page==='coaches'){title='Coaching Staff';sub='2027 season • Seattle, W
 else if(page==='beyond-prep'){q('section small').textContent='Seattle Prep / Boys varsity';sub='Seattle Prep Panthers in College Lacrosse';html=collegePage(id)}
 else if(page==='history'&&id==='championships'){
  q('section small').textContent='Seattle Prep / Boys varsity';title='Championship History';sub='Five State Championships';
- html=link('history','‹ History')+championshipNav()+championshipYears.map(championshipCard).join('')
+ html='<div class="championshipBack">'+link('history','‹ History')+'</div>'+championshipNav()+championshipYears.map(championshipCard).join('')
 }
 else if(page==='history'){html='<h2>Honors</h2><div class="historyHonors">'+honorSets.map(([key,label])=>link('honors/'+key,label)).join('')+'</div>'+ '<h2>'+link('history/championships','Championship History ›')+'</h2>'+championshipNav()+seasonSummary('history')+'<h2 id="varsityArchive">Varsity Archive</h2><p>Choose a season to view its roster, results and statistics. Records include all listed games, including exhibitions. No 2020 schedule was supplied.</p>'+table('Season|Record|GF|GA|Roster|Statistics',years.map(y=>{let [r,a]=db[y];return [jump(y,'schedule',y+' ›'),rec(a),sum(a,'g'),sum(a,'b'),jump(y,'roster','Roster'),jump(y,'stats','Stats')]}))+'<p>'+link('records/team-all-time','Record by opponent ›')+' &nbsp; '+jump(2027,'schedule','2027 schedule ›')+'</p>'+audit()}
 else{title='Boys Lacrosse';sub='Varsity Panthers   /   Seattle, Washington';html=seasonSummary('home')+(year===2027?metroStandings():'');
