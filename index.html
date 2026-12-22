@@ -691,7 +691,7 @@ function recordView(id){
   if(id==='team-series')return tabs+seriesBook();
   if(opponent)return tabs+seriesView(opponent)+note;
   const mainLink=r=>jump(r.y,r.j!=null?'player/'+r.j:r.g?'game/'+r.g.i:'schedule',r.name);
-  const span=r=>r.first===r.y?r.y:r.first+'–'+r.y;
+  const span=r=>db[r.y][0][r.j][3]>=2027?r.first+'–Current':r.first===r.y?r.y:r.first+'–'+r.y;
   const date=r=>r.g.d+', '+r.y;
   const streakNote='<p class="recordNote">Scoring streaks require at least one goal, assist or point in the selected category each game. '+(activePeriod[0]==='career'?'Consecutive Games Played counts a field or goalie entry once per game, even with zero stats. ':'')+'Forfeits are skipped. Missing box scores or player entries break a streak. '+(activePeriod[0]==='career'?'Career streaks can continue from the final game of one season through the opener of the next.':'Single-season streaks reset each year.')+' Each player’s longest run is shown, with the latest shown for equal lengths.</p>';
   const endLabel=e=>e.y===years[0]&&e.g.i===db[e.y][1].length-1?'Current':date(e);
