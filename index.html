@@ -675,8 +675,8 @@ function venueRecords(item){
  const {list,unknown}=venues;
  return '<div class="row"><h2>Venue Record</h2><input type="search" placeholder="Find a venue or opponent" aria-label="Find a venue or opponent" oninput="searchSeries(this.value,venues.list)"></div>'+
  '<p class="recordNote">'+list.length+' venues · '+list.reduce((n,s)=>n+s.games.length,0)+' results since 2002, including exhibitions and forfeits. Select a venue for its full history.</p>'+
- '<details class="venueUnknown"><summary>Other Listed Locations ('+unknown.length+' games)</summary><p>These games count toward team totals. The schedule lists only a general location or TBD.</p>'+table('Date|Opponent|Result|Type|Listed Location|Details',rows(unknown))+'</details>'+
- '<div class="seriesBook venueBook">'+list.map(({name,games,slug})=>'<div class="recordTile"><table><caption>'+link('records/'+slug,name+' ('+rec(games)+')')+'</caption><tbody>'+games.map(g=>'<tr><td>'+g.d+', '+g.y+'</td><td>'+g.o+'</td><td>'+gameLink(g,score(g))+'</td></tr>').join('')+'</tbody></table></div>').join('')+'</div><p id="emptySeries" hidden>No matching venues.</p>'
+ '<div class="seriesBook venueBook">'+list.map(({name,games,slug})=>'<div class="recordTile"><table><caption>'+link('records/'+slug,name+' ('+rec(games)+')')+'</caption><tbody>'+games.map(g=>'<tr><td>'+g.d+', '+g.y+'</td><td>'+g.o+'</td><td>'+gameLink(g,score(g))+'</td></tr>').join('')+'</tbody></table></div>').join('')+'</div><p id="emptySeries" hidden>No matching venues.</p>'+
+ '<details class="venueUnknown"><summary>Other Listed Locations ('+unknown.length+' games)</summary><p>These games count toward team totals. The schedule lists only a general location or TBD.</p>'+table('Date|Opponent|Result|Type|Listed Location|Details',rows(unknown))+'</details>'
 }
 function seriesBook(){
   const count=seriesList.reduce((n,s)=>n+s.games.length,0);
