@@ -626,7 +626,7 @@ function opponentHistory(){
 const seriesList=opponentHistory();
 function seriesBook(){
   const count=seriesList.reduce((n,s)=>n+s.games.length,0);
-  return '<div class="row"><h2>All-Time Series</h2><input type="search" placeholder="Find an opponent" aria-label="Find an opponent" oninput="searchSeries(this.value)"></div>'+
+  return '<div class="row"><h2>Head to Head</h2><input type="search" placeholder="Find an opponent" aria-label="Find an opponent" oninput="searchSeries(this.value)"></div>'+
     '<p class="recordNote">'+seriesList.length+' opponents · '+count+' games since 2002, including exhibitions and forfeits. No 2020 season on file. Home and away follow the schedule. Seattle Prep’s score is first.</p>'+
     '<div class="seriesBook">'+seriesList.map(({name,games,slug})=>
       '<div class="recordTile"><table><caption>'+link('records/'+slug,name+' ('+rec(games)+')')+'</caption><tbody>'+
@@ -646,7 +646,7 @@ function seriesView(item){
   const gameLink=(g,label)=>jump(g.y,'game/'+g.i,label);
   if(item){
     const games=item.games;
-    return '<div class="recordBack">'+link('records/team-all-time','‹ All-Time Team Records')+' · '+link('records/team-series','All-Time Series ›')+'</div><div class="seriesMatch" role="heading" aria-level="2">'+matchupTeams(item.name,'<span class="finalScore"><span>vs.</span></span>')+'</div><div class="seasonTotals seriesTotals">'+
+    return '<div class="recordBack">'+link('records/team-all-time','‹ All-Time Team Records')+' · '+link('records/team-series','Head to Head ›')+'</div><div class="seriesMatch" role="heading" aria-level="2">'+matchupTeams(item.name,'<span class="finalScore"><span>vs.</span></span>')+'</div><div class="seasonTotals seriesTotals">'+
       metrics([['Record',rec(games)],['Games',games.length],['Goals For',sum(games,'g')],['Against',sum(games,'b')]])+'</div>'+
       '<h2>Game History</h2>'+table('Date|Opponent|Result|Type|Venue|Details',games.map(g=>[gameLink(g,g.d+', '+g.y),g.o,score(g),g.t,g.v,gameLink(g,'Box score ›')]));
   }
@@ -673,7 +673,7 @@ function recordView(id){
   if(!gradeBoards.has(grade))gradeBoards.set(grade,buildRecords(grade));
   recordGroups=gradeBoards.get(grade);
   const selected=recordGroups.find(x=>x.slug===id);
-  const teamPeriods=[['team-all-time','All-Time','runs'],['team-series','All-Time Series','series'],['team-season','Single Season','season'],['team-game','Single Game','team']];
+  const teamPeriods=[['team-all-time','All-Time','runs'],['team-season','Single Season','season'],['team-game','Single Game','team'],['team-series','Head to Head','series']];
   const team=!!opponent||id==='team'||teamPeriods.some(([key,,type])=>key===id||type===selected?.type);
   const periods=team?teamPeriods:[['career','All-Time Career','career'],['single-season','Single Season','single-season'],['game','Single Game','game']];
   const activePeriod=periods.find(([key,,type])=>selected?type===selected.type:key===id)||periods[0];
