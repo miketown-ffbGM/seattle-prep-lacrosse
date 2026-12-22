@@ -32,7 +32,7 @@ Help Seattle Prep preview each varsity matchup from the schedule.
 
 ## Records Feature Checklist
 
-- [ ] **Milestone Tracker** — Show how close active players are to career milestones such as 100 goals, 100 assists, 200 points and 200 ground balls.
-- [ ] **Record Watch** — Show active players approaching school records and how many more goals, assists, saves or other stats each needs to tie or break the record.
+- [x] **Milestone Tracker** — Show how close active players are to career milestones such as 100 goals, 100 assists, 200 points and 200 ground balls.
+- [ ] **Record Watch** — Deferred. Revisit as the 2027 season unfolds. Place it below Milestone Tracker on Records → Individual → Milestones. Show active players approaching the all-time Top 10, Top 5 and school records, with current totals and how much each player needs to tie or pass the next target.
 
 Update both features automatically when new game statistics arrive from Sportability.
