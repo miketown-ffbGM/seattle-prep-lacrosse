@@ -640,16 +640,19 @@ function opponentHistory(){
   }).sort((a,b)=>a.name.localeCompare(b.name));
 }
 const seriesList=opponentHistory();
+const venueGroups={'Magnuson Park North':'Magnuson Park','Mercer Stadium':'Mercer Island HS','Mercer Island JV Field':'Mercer Island HS','Bainbridge MS':'Woodward Middle School','Vashon HS Stadium':'Vashon Island HS'};
+const venueSlug=name=>'venue-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
+const venueRedirects=Object.fromEntries(Object.entries(venueGroups).map(([from,to])=>[venueSlug(from),venueSlug(to)]));
 function venueHistory(){
  const broad=new Set(['Arizona','Northern California','Oregon','Texas','Vancouver, BC','TBD','Port Angeles','Maple Valley']);
  const groups=new Map(),unknown=[];
  for(const y of years)for(const g of db[y][1]){
-  const name=(y===2027&&g.v==='Northern California'&&campusMaps2027[g.o]?.[0])||g.v;
+  const name=(y===2027&&g.v==='Northern California'&&campusMaps2027[g.o]?.[0])||venueGroups[g.v]||g.v;
   if(broad.has(name)){unknown.push({...g,y});continue}
   if(!groups.has(name))groups.set(name,[]);
   groups.get(name).push({...g,y});
  }
- const list=Array.from(groups,([name,games])=>({name,games,slug:'venue-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')})).sort((a,b)=>a.name.localeCompare(b.name));
+ const list=Array.from(groups,([name,games])=>({name,games,slug:venueSlug(name)})).sort((a,b)=>a.name.localeCompare(b.name));
  for(const games of [...groups.values(),unknown])games.sort((a,b)=>Date.parse(b.d+', '+b.y)-Date.parse(a.d+', '+a.y)||b.i-a.i);
  return {list,unknown}
 }
@@ -681,7 +684,7 @@ function searchSeries(value,list=seriesList){
   const term=norm(value);
   document.querySelectorAll('.seriesBook .recordTile').forEach((el,i)=>{
     const s=list[i];
-    el.hidden=!norm(s.name).includes(term)&&!s.games.some(g=>norm(g.o.replace(/^at /,'')).includes(term));
+    el.hidden=!norm(s.name).includes(term)&&!s.games.some(g=>norm(g.o.replace(/^at /,'')).includes(term)||(list===venues.list&&norm(g.v).includes(term)));
   });
   q('#emptySeries').hidden=!!q('.seriesBook .recordTile:not([hidden])');
 }
@@ -730,7 +733,7 @@ function milestonesView(players){
 function recordView(id){
   if(id==='team-streaks')id='team-all-time';
   const seriesId=['vs-maple-valley','vs-maple-valley-b'].includes(id)?'vs-tahoma':id==='vs-bainbridge-b'?'vs-bainbridge':id==='vs-eastside'?'vs-woodinville':id==='vs-eastside-ravens'?'vs-juanita':id;
-  const venue=venues.list.find(s=>s.slug===id);
+  const venue=venues.list.find(s=>s.slug===(venueRedirects[id]||id));
   const opponent=seriesList.find(s=>s.slug===seriesId);
   const grade=grades.findIndex(g=>g.toLowerCase()===location.hash.split('/')[3]);
   if(!gradeBoards.has(grade))gradeBoards.set(grade,buildRecords(grade));
