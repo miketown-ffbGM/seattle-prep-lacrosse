@@ -1,4 +1,13 @@
 import re,html,json,subprocess,datetime,pathlib,time
+from zoneinfo import ZoneInfo
+
+def result_update(previous,games):
+    def scores(rows):
+        return {str(g['id']):(g['g'],g['b']) for g in rows}
+    if scores(previous['games'])!=scores(games):
+        return datetime.datetime.now(ZoneInfo('America/Los_Angeles')).strftime('%m/%d')
+    return previous.get('resultsUpdated')
+
 file=pathlib.Path('season.js')
 old=json.loads(file.read_text().split('=',1)[1].rstrip(';\n'))
 def get(page,query='Filter=345376'):
@@ -94,6 +103,8 @@ def main():
             assert not g['missing'] or old['games'][i]['missing']
             assert old['games'][i]['z']=={} or g['z']
     out=dict(standings=standings,players=P,games=G,next=[g for g in games if 'time' in g])
+    updated=result_update(old,G)
+    if updated:out['resultsUpdated']=updated
     assert not re.search('[<>]',json.dumps(out))
     file.write_text('window.varsity='+json.dumps(out,ensure_ascii=False)+';\n')
 if __name__=='__main__':main()
