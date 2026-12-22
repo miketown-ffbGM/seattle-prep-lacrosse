@@ -682,13 +682,13 @@ function milestonesView(players){
   ['gp','Games Played',[25,50,75]]
  ];
  const active=players.filter(p=>db[p.y][0][p.j][3]>=2027);
- return '<h2>Milestone Tracker</h2><p class="recordNote">Career totals for the Class of 2027 and later. Players closest to their next milestone appear first.</p><div class="recordGrid individualGrid milestones">'+targets.map(([key,label,steps])=>{
+ return '<h2>Milestone Tracker</h2><p class="recordNote">Career totals for the Class of 2027 and later. Only players within 10% of their next milestone are shown.</p><div class="recordGrid individualGrid milestones">'+targets.map(([key,label,steps])=>{
   const rows=active.filter(p=>p[key]>0).map(p=>{
    const goal=steps.find(n=>n>p[key])||(Math.floor(p[key]/(steps.at(-1)-steps.at(-2)))+1)*(steps.at(-1)-steps.at(-2));
    return {p,goal,left:goal-p[key]};
-  }).sort((a,b)=>a.left-b.left||b.goal-a.goal||a.p.name.localeCompare(b.p.name));
+  }).filter(({left,goal})=>left*10<=goal).sort((a,b)=>a.left-b.left||b.goal-a.goal||a.p.name.localeCompare(b.p.name));
   const line=({p,goal,left})=>'<div class="milestoneRow"><div>'+jump(p.y,'player/'+p.j,p.name)+'<strong>'+left+' to go</strong></div><div><progress aria-label="'+label+' for '+p.name+'" value="'+p[key]+'" max="'+goal+'"></progress><span>'+p[key]+' / '+goal+'</span></div></div>';
-  return '<article class="recordTile"><h3>'+label+'</h3>'+(rows.length?rows.slice(0,3).map(line).join(''):'<p>No recorded totals yet.</p>')+(rows.length>3?'<details><summary>More players ('+(rows.length-3)+')</summary>'+rows.slice(3).map(line).join('')+'</details>':'')+'</article>';
+  return '<article class="recordTile"><h3>'+label+'</h3>'+(rows.length?rows.slice(0,3).map(line).join(''):'<p>No players within 10% yet.</p>')+(rows.length>3?'<details><summary>More players ('+(rows.length-3)+')</summary>'+rows.slice(3).map(line).join('')+'</details>':'')+'</article>';
  }).join('')+'</div>'
 }
 function recordView(id){
