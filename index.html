@@ -331,14 +331,15 @@ aside.staffHeading #sub{margin-top:10px}
 .portrait img{position:absolute;top:0;left:50%;height:auto;max-width:none}
 .portrait svg{display:block;width:100%}
 #rosterTable td:nth-child(2) a:has(.portrait){display:inline-flex;align-items:center;gap:12px}
-.profileSummary{display:grid;grid-template-columns:clamp(174px,22vw,244px) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:center;margin-top:30px}
-.profileSummary.solo{grid-template-columns:130px minmax(0,1fr)}
+.profileSummary{display:grid;grid-template-columns:minmax(0,1fr) clamp(174px,22vw,244px);gap:clamp(18px,3vw,36px);align-items:start;margin-top:30px}
+.profileSummary.solo{grid-template-columns:minmax(0,1fr) 130px}
 .profileSummary>.portrait{width:100%;border-radius:10px}
-.profileSummary h2:first-child{margin-top:0}
+.profileSummary>div>h2:first-child,.profileSummary .playerAward h2{margin-top:0}
+.profileSummary .playerHonors:not(:first-child){margin-top:24px}
 .profileSummary .metrics{column-gap:3px}
 @media(max-width:740px){
  .profileSummary,.profileSummary.solo{grid-template-columns:1fr;gap:18px}
- .profileSummary>.portrait{width:min(60%,200px);justify-self:center}
+ .profileSummary>.portrait{grid-row:1;width:min(60%,200px);justify-self:center}
 }
 @media(max-width:620px){.portrait{width:34px}#rosterTable td:nth-child(2) a:has(.portrait){gap:7px}}
 @media print{.portrait{display:none!important}}
@@ -1061,8 +1062,9 @@ function careerBox(title,values,saves=[]){
  return '<h2>'+title+'</h2><div class="seasonTotals careerTotals'+(saves.length?' withSaves':'')+'">'+metrics(items)+'</div>';
 }
 const summary=careerBox('Career Summary',total)+(postseason[0]?careerBox('Career Postseason Summary',postseason,playoffSaves):'');
-const panel=playerPhotos[uid]?'<div class="profileSummary'+(postseason[0]?'':' solo')+'">'+portrait(uid)+'<div>'+summary+'</div></div>':summary;
-return collegeProfile(uid)+metroProfile(uid)+panel+'<h2>Season Summaries</h2>'+(review.includes(uid.split('-')[0])?'<p><b>Provisional match.</b> Source names or class years differ or are incomplete. Check the entries below.</p>':'')+table('Season|#|Listed name|Pos|Grad|'+fh,[...rows,['Total','','','','',...total]])+(keepers.length?'<h2>Goalie Seasons</h2>'+table('Year|'+zh,keepers):'')+'<p>Choose a year for its game log. Totals use available box scores only, including exhibitions.</p>'
+const extras=collegeProfile(uid)+metroProfile(uid);
+const panel=playerPhotos[uid]?'<div class="profileSummary'+(postseason[0]||extras?'':' solo')+'"><div>'+extras+summary+'</div>'+portrait(uid)+'</div>':extras+summary;
+return panel+'<h2>Season Summaries</h2>'+(review.includes(uid.split('-')[0])?'<p><b>Provisional match.</b> Source names or class years differ or are incomplete. Check the entries below.</p>':'')+table('Season|#|Listed name|Pos|Grad|'+fh,[...rows,['Total','','','','',...total]])+(keepers.length?'<h2>Goalie Seasons</h2>'+table('Year|'+zh,keepers):'')+'<p>Choose a year for its game log. Totals use available box scores only, including exhibitions.</p>'
 }
 
 
