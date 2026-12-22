@@ -15,6 +15,13 @@
 
 The hourly Sportability update is deployed. Priority 2 still includes verifying the first live 2027 result through publication.
 
+## Championship History Photo Checklist (2022–2025)
+
+- [ ] 2022 — Collect a team photo from the state finalist season.
+- [ ] 2023 — Obtain the original full-resolution photo to replace the Instagram preview.
+- [ ] 2024 — Collect the original team photo for the archive. The Instagram version is live.
+- [ ] 2025 — Collect the state championship team photo.
+
 ## Opponent Dossier
 
 Help Seattle Prep preview each varsity matchup from the schedule.
