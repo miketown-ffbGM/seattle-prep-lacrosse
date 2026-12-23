@@ -928,7 +928,7 @@ const collegePlayers=Object.entries(window.prepColleges||{}).flatMap(([uid,c])=>
     if(i>=0)return [{...c,uid,y,i,name:db[y][0][i][1],grad:db[y][0][i][3],group:c.current?'rosters':!c.season?'commitments':c.season===2027?'rosters':'alumni'}];
   }
   return c.name&&c.grad&&!c.season?[{...c,uid,group:'commitments'}]:[];
-});
+}).filter(c=>c.group!=='alumni'||['NCAA D1','NCAA D2','NCAA D3'].includes(c.level));
 function collegeMenu(active){
   return '<div class="tabs recordPeriods">'+Object.entries(collegeGroups).map(([key,label])=>'<a href="#'+year+'/beyond-prep/'+key+'"'+(active===key?' aria-current="page"':'')+'>'+label+' ('+collegePlayers.filter(c=>c.group===key).length+')</a>').join('')+'</div>'
 }
