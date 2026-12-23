@@ -10,7 +10,7 @@
 | 4 | Championship History — photos, opponents, scores and box scores | Medium |
 | 5 | Historical team captains | Medium |
 | 6 | Resolve historical statistical discrepancies | Medium |
-| 7 | Mobile layout and print quality audit | Low |
+| 7 | Mobile layout audit complete (19 views, 320–1024 px). Print quality audit pending | Low |
 | 8 | Individual player photos — Complete (17 available photos added for 2027 returning players, 8 profiles left without photos) | High |
 
 The hourly Sportability update is deployed. Priority 2 still includes verifying the first live 2027 result through publication.
