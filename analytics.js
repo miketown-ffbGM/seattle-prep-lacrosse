@@ -142,5 +142,40 @@ function analyticsPage(){
  ['Win Percentage','Scoring','Goal Differential'].map((label,i)=>'<button type="button" class="'+(i?'':'on')+'" aria-pressed="'+(!i)+'" onclick="setTrend('+i+')">'+label+'</button>').join('')+'</div>'+
  chartPicker('season',options)+'</div><div id="trendArea">'+trendPlot(0,seasons.length-1)+'</div>'+
  '<p>Scoring and goal differential are per game. Dashed lines bridge missing seasons. The rolling average uses five recorded seasons.</p></div>'+
+ returningProduction(2027)+
  '<p class="recordNote">Ties count as half a win. Program totals include all scored games, including exhibitions. Players receive credit only for games with a field or goalie entry.</p>';
+}
+
+function returningProduction(target){
+ const [roster]=db[target-1];
+ const classes=[...new Set(roster.map(p=>p[3]).filter(y=>y>=target))].sort();
+ return '<h2>Returning Production for '+target+'</h2><div class="chartCard">'+
+ '<div class="chartHead"><h3>Share of '+(target-1)+' Team Totals</h3>'+
+ '<select aria-label="Returning players by graduation year" onchange="updateProduction('+target+',this.value)">'+
+ '<option value="">All eligible classes</option>'+classes.map(y=>'<option value="'+y+'">Class of '+y+'</option>').join('')+'</select></div>'+
+ '<div id="returnFigures" aria-live="polite">'+productionRows(target)+'</div>'+
+ '<p>Based on '+(target-1)+' varsity box scores and graduation years. Eligibility does not confirm a spot on the '+target+' roster.</p></div>';
+}
+function updateProduction(target,grad){
+ q('#returnFigures').innerHTML=productionRows(target,Number(grad));
+}
+function productionRows(target,grad){
+ const y=target-1,[roster,games]=db[y];
+ const all=roster.map(([num,name,pos,year,log],j)=>{
+  const field=games.map(g=>log[g.i]).filter(Boolean);
+  const goals=sum(field,0),assists=sum(field,1);
+  return {name,year,j,goals,assists,points:goals+assists,gb:sum(field,2),saves:sum(games.map(g=>g.z[j]).filter(Boolean),0)};
+ });
+ const group=all.filter(p=>grad?p.year===grad:p.year>=target);
+ const stats={goals:'Goals',assists:'Assists',points:'Points',gb:'Ground Balls',saves:'Goalie Saves'};
+ const rows=Object.entries(stats).map(([key,label])=>{
+  const amount=sum(group,key),total=sum(all,key),pct=total?100*amount/total:0;
+  const max=Math.max(0,...group.map(p=>p[key]));
+  const leaders=max?group.filter(p=>p[key]===max).map(p=>jump(y,'player/'+p.j,p.name)).join(', '):'';
+  return '<div class="productionRow"><b>'+label+'</b><strong>'+(total?pct.toFixed(1)+'%':'—')+'</strong>'+
+    '<span class="productionBar" aria-hidden="true"><i style="width:'+pct+'%"></i></span>'+
+    '<span>'+amount+' of '+total+'</span><div class="productionLeader">'+(max?leaders+' · '+max:'—')+'</div></div>';
+ }).join('');
+ return '<p><b>'+group.length+' of '+all.length+' rostered players</b> · '+(grad?'Class of '+grad:'Graduating in '+target+' or later')+'</p>'+
+ '<div class="productionRow productionHead" aria-hidden="true"><span>Stat</span><span>Share</span><span></span><span>Production</span><span>Group Leader</span></div>'+rows;
 }
