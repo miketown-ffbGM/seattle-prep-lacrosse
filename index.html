@@ -210,9 +210,8 @@ aside.staffHeading #sub{margin-top:10px}
 .seriesBook td:last-child{white-space:nowrap}
 .seriesBook td a{display:block}
 .honorTabs{flex-wrap:wrap;gap:4px 18px}.metroGrid{align-items:start}
-[data-view="honors"] .honorTabs a:not([aria-current]){border-bottom:4px solid transparent}
-.honorTabs + .metroGrid{margin-top:18px}
-@media(max-width:700px){.honorTabs + .metroGrid{margin-top:16px}}
+.tabs.honorsNav{margin:20px 0 18px}
+@media(max-width:700px){.tabs.honorsNav{margin-bottom:16px}.honorsNav a{flex:1 0 30%;padding-inline:4px}}
 .metroGroup h4{margin:16px 0 3px;font-size:inherit;text-transform:uppercase;letter-spacing:.06em}
 .metroRow:not([hidden]){display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #dde2eb}
 .metroRow span{text-align:right}.metroGroup h4,.metroRow span{color:#535d70}
@@ -1365,7 +1364,7 @@ function filterHonors(){
  q('#noHonors').hidden=count>0
 }
 function honorsNav(key){
- return '<div class="recordTabs honorTabs">'+honorMenu.map(([k,t])=>'<a href="#'+year+'/honors/'+k+'" '+(key===k?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</div>';
+ return '<div class="tabs recordPeriods honorsNav">'+honorMenu.map(([k,t])=>'<a href="#'+year+'/honors/'+k+'" '+(key===k?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</div>';
 }
 function metroPage([key,label,list,note]){
   const tabs=honorsNav(key);
