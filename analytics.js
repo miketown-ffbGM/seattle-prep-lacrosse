@@ -1,0 +1,146 @@
+// Analytics uses the same roster IDs, box-score entries and results as Records.
+const analyticsColors={Attack:'#003595',Midfield:'#008477',Defense:'#bb550e',Goalie:'#8044ae',Other:'#697689'};
+function analyticsData(){
+ const careers=new Map(),seasons=[];
+ for(const y of [...years].reverse()){
+  const [roster,results]=db[y];
+  const games=results.filter(g=>Number.isFinite(g.g)&&Number.isFinite(g.b));
+  if(!games.length)continue;
+  const n=games.length,points=games.filter(won).length+games.filter(g=>g.g===g.b).length/2;
+  const gf=sum(games,'g')/n,ga=sum(games,'b')/n;
+  seasons.push({y,n,points,gf,ga,diff:gf-ga,pct:100*points/n,record:rec(games),champ:championshipYears.includes(y)});
+  roster.forEach(([num,name,position,grad,log,id],j)=>{
+   const played=games.filter(g=>log[g.i]||g.z[j]);
+   if(!played.length)return;
+   const p=careers.get(id)||{gp:0,wins:0,ties:0};
+   p.gp+=played.length;
+   p.wins+=played.filter(won).length;
+   p.ties+=played.filter(g=>g.g===g.b).length;
+   const role=position==='G'?'Goalie':/^A/.test(position)?'Attack':/^(D|LSM)/.test(position)?'Defense':/^M/.test(position)?'Midfield':'Other';
+   careers.set(id,Object.assign(p,{name,grad,y,j,role,position}));
+  });
+ }
+ seasons.forEach((s,i)=>{
+  if(i<4)return;
+  const window5=seasons.slice(i-4,i+1);
+  s.average=sum(window5,'pct')/5;
+ });
+ const players=[...careers.values()].filter(p=>p.gp>=20).sort((a,b)=>b.wins-a.wins||b.gp-a.gp||a.name.localeCompare(b.name));
+ players.forEach(p=>p.pct=100*(p.wins+p.ties/2)/p.gp);
+ return {players,seasons};
+}
+let chartData;
+function chartLegend(items){
+ return '<div class="chartLegend">'+items.map(([label,color])=>'<span><i style="background:'+color+'"></i>'+label+'</span>').join('')+'</div>';
+}
+function chartFrame(label,min,max,step,percent,ticks,draw){
+ const y=v=>255-220*(v-min)/(max-min);
+ let grid='';
+ for(let i=min;i<=max;i+=step){
+  grid+='<line x2="100%" y1="'+y(i)+'" y2="'+y(i)+'" stroke="'+(i===0?'#96a5bb':'#dce3ed')+'"/><text x="-8" y="'+(y(i)+4)+'" text-anchor="end">'+i+(percent?'%':'')+'</text>';
+ }
+ return '<div class="chartPlot"><svg height="290" width="100%" role="group" aria-label="'+label+'">'+grid+
+ ticks.map(([x,t])=>'<text x="'+x+'%" y="280" text-anchor="middle">'+t+'</text>').join('')+draw(y)+'</svg></div>';
+}
+function chartTarget(kind,i,label,shape){
+ const selected=i===(kind==='player'?0:chartData.seasons.length-1);
+ return '<g class="'+(selected?'highlight':'')+'" data-chart="'+kind+'" data-index="'+i+'" onclick="chartSelect(this,true)" onmouseenter="chartSelect(this,false)"><title>'+label+'</title>'+shape+'</g>';
+}
+function chartDetail(kind,i){
+ if(kind==='player'){
+  const p=chartData.players[i];
+  return jump(p.y,'player/'+p.j,p.name+' ›')+'<span>'+p.position+' · '+(p.grad?'Class of '+p.grad:p.y)+'</span><strong>'+p.gp+' GP · '+p.wins+' wins · '+p.pct.toFixed(1)+'%</strong>';
+ }
+ const s=chartData.seasons[i];
+ return jump(s.y,'schedule',s.y+' ›')+'<span>'+s.record+' · '+s.pct.toFixed(1)+'%'+(s.champ?' · State Champions':'')+'</span><strong>'+
+ (chartData.mode===0?(s.average==null?'':'5-season avg '+s.average.toFixed(1)+'%'):chartData.mode===1?s.gf.toFixed(1)+' for · '+s.ga.toFixed(1)+' against':(s.diff>0?'+':'')+s.diff.toFixed(2)+' goals/game')+'</strong>';
+}
+function chartSelect(node,lock=true){
+ const {chart:kind,index}=node.dataset;
+ const i=Number(index);
+ if(!lock&&chartData[kind+'Locked'])return;
+ chartData[kind+'Locked']=lock&&!(node.classList.contains('highlight')&&chartData[kind+'Locked']);
+ q('#'+kind+'Plot .highlight')?.classList.remove('highlight');
+ node.classList.add('highlight');
+ if(kind==='player'){
+  const svg=node.ownerSVGElement;
+  svg.querySelector('.picked')?.remove();
+  const ring=node.querySelector('circle').cloneNode();
+  ring.setAttribute('class','picked');
+  ring.setAttribute('style','pointer-events:none;fill:none;stroke:#142139;stroke-width:2');
+  svg.append(ring);
+ }
+ q('#'+kind+'Detail').innerHTML=chartDetail(kind,i);
+ q('#'+kind+'Pick').value=i;
+}
+function chartPick(kind,i){
+ chartData[kind+'Locked']=false;
+ chartSelect(q('#'+kind+'Plot [data-index="'+Number(i)+'"]'));
+}
+function chartPicker(kind,options){
+ return '<select aria-label="Select a '+kind+'" id="'+kind+'Pick" onchange="chartPick(\''+kind+'\',this.value)">'+options+'</select>';
+}
+function playerChart(players){
+ if(!players.length)return '<p>No players with 20 recorded games yet.</p>';
+ const top=players[0],maxGP=Math.max(30,Math.ceil(Math.max(...players.map(p=>p.gp))/10)*10);
+ const floor=Math.max(0,Math.floor(Math.min(...players.map(p=>p.pct))/10)*10);
+ const x=v=>100*(v-20)/(maxGP-20);
+ const ticks=Array.from({length:(maxGP-20)/10+1},(_,i)=>[x(20+i*10),20+i*10]);
+ const plot=chartFrame('Career win percentage by games played',floor,100,10,true,ticks,y=>players.map((p,i)=>
+  chartTarget('player',i,p.name+' · '+p.wins+' wins · '+p.gp+' games · '+p.pct.toFixed(1)+'%',
+  '<circle cx="'+x(p.gp)+'%" cy="'+y(p.pct)+'" r="'+(13*Math.sqrt(p.wins/top.wins))+'" fill="'+analyticsColors[p.role]+'" fill-opacity=".67" stroke="white"/>')).join(''));
+ const options=players.map((p,i)=>({p,i})).sort((a,b)=>a.p.name.localeCompare(b.p.name)).map(({p,i})=>'<option value="'+i+'" '+(i===0?'selected':'')+'>'+p.name+' · '+(p.grad||p.y)+'</option>').join('');
+ return '<div class="chartHead"><h3>Career Win Percentage</h3>'+chartPicker('player',options)+'</div>'+
+ chartLegend(Object.entries(analyticsColors))+'<div id="playerPlot">'+plot+'</div><div class="axisCaption">Games Played</div>'+
+ '<div class="chartDetail" id="playerDetail" aria-live="polite">'+chartDetail('player',0)+'</div>'+
+ '<p>'+players.length+' players with at least 20 games. Larger circles mean more wins. Color shows the last recorded position. Click a circle to pin a player or choose a name to see overlapping results.</p>';
+}
+function trendPlot(mode,i){
+ const rows=chartData.seasons,first=rows[0].y,last=rows.at(-1).y;
+ const x=s=>100*(s.y-first)/(last-first);
+ const blue='#003595',teal='#008477',gray='#8b98ac';
+ const keys=[['pct','average'],['gf','ga'],['diff']][mode];
+ const step=[20,4,5][mode],values=rows.flatMap(s=>keys.map(k=>s[k]||0));
+ const min=Math.floor(Math.min(...values,0)/step)*step,max=mode===0?100:Math.ceil(Math.max(...values)/step)*step;
+ const ticks=rows.filter(s=>s.y===last||((s.y-first)%5===0&&last-s.y>=3)).map(s=>[x(s),s.y]);
+ const plot=chartFrame('Program performance by season',min,max,step,!mode,ticks,y=>{
+  let lines='';
+  if(mode!==2)keys.forEach((k,j)=>{
+   rows.forEach((s,n)=>{
+    const prev=rows[n-1];
+    if(prev?.[k]==null||s[k]==null)return;
+    lines+='<line x1="'+x(prev)+'%" x2="'+x(s)+'%" y1="'+y(prev[k])+'" y2="'+y(s[k])+'" stroke="'+(j?teal:blue)+'" stroke-width="2.5" '+(s.y-prev.y>1?'stroke-dasharray="4 4"':'')+'/>';
+   });
+  });
+  return lines+rows.map((s,n)=>{
+   const v=s[keys[0]],cx=x(s),w=60/(last-first);
+   const mark=mode===2?'<rect x="'+(cx-w/2)+'%" y="'+y(Math.max(v,0))+'" width="'+w+'%" height="'+Math.abs(y(v)-y(0))+'" fill="'+(v<0?gray:blue)+'"/>':
+    keys.map((k,j)=>s[k]==null?'':'<circle cx="'+cx+'%" cy="'+y(s[k])+'" r="4" fill="'+(j?teal:blue)+'" stroke="white"/>').join('');
+   return chartTarget('season',n,s.y+' · '+s.record+' · '+s.pct.toFixed(1)+'%',mark+
+    (s.champ?'<text class="champMark" x="'+cx+'%" y="20" text-anchor="middle">★</text>':'')+
+    '<rect class="hitYear" x="'+(cx-50/(last-first))+'%" width="'+100/(last-first)+'%" height="260" fill="transparent"/>');
+  }).join('');
+ });
+ const labels=[[['Win %',blue],['5-season average',teal]],[['Goals for / game',blue],['Goals against / game',teal]],[['Positive',blue],['Negative',gray]]][mode];
+ return chartLegend(labels)+'<div class="champKey">★ State champions</div><div id="seasonPlot">'+plot+'</div>'+
+ '<div class="chartDetail" id="seasonDetail" aria-live="polite">'+chartDetail('season',i)+'</div>';
+}
+function setTrend(mode){
+ chartData.mode=mode;
+ const i=Number(q('#seasonPick').value);
+ q('#trendArea').innerHTML=trendPlot(mode,i);
+ q('#trendModes').querySelectorAll('button').forEach((b,n)=>{b.classList.toggle('on',n===mode);b.setAttribute('aria-pressed',String(n===mode))});
+ chartPick('season',i);
+ chartData.seasonLocked=false;
+}
+function analyticsPage(){
+ chartData={...analyticsData(),mode:0};
+ const {players,seasons}=chartData;
+ const options=seasons.map((s,i)=>'<option value="'+i+'">'+s.y+'</option>').reverse().join('');
+ return '<h2>The Winningest Panthers</h2><div class="chartCard">'+playerChart(players)+'</div>'+
+ '<h2>Program Performance Over Time</h2><div class="chartCard"><div class="chartHead"><div class="tabs" id="trendModes">'+
+ ['Win Percentage','Scoring','Goal Differential'].map((label,i)=>'<button type="button" class="'+(i?'':'on')+'" aria-pressed="'+(!i)+'" onclick="setTrend('+i+')">'+label+'</button>').join('')+'</div>'+
+ chartPicker('season',options)+'</div><div id="trendArea">'+trendPlot(0,seasons.length-1)+'</div>'+
+ '<p>Scoring and goal differential are per game. Dashed lines bridge missing seasons. The rolling average uses five recorded seasons.</p></div>'+
+ '<p class="recordNote">Ties count as half a win. Program totals include all scored games, including exhibitions. Players receive credit only for games with a field or goalie entry.</p>';
+}
