@@ -431,8 +431,8 @@ aside.staffHeading #sub{margin-top:10px}
 #programFigures .metrics b{color:white;font-size:clamp(25px,5vw,46px);line-height:1.1}
 #programFigures .metrics small{color:white;font-size:clamp(10px,1.8vw,15px);letter-spacing:0}
 #programFigures .programNote{color:#e0ebff;font-size:13px;margin-top:16px}
-.honorCounts{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
-@media(max-width:960px){.honorCounts{grid-template-columns:repeat(3,1fr)}}
+.honorCounts{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@media(max-width:960px){.honorCounts{grid-template-columns:repeat(2,1fr)}.honorCounts a:last-child{grid-column:1/-1}}
 .honorCounts a{display:grid;align-content:start;text-align:center;padding:14px 6px;border:1px solid #dce1eb;border-top:5px solid var(--sp);border-radius:10px;gap:5px}
 .honorCounts b{font-size:30px;line-height:1}
 .honorCounts a:is(:hover,:focus-visible){background:var(--tint)}
@@ -1061,11 +1061,11 @@ function historyOverview(){
  const filters=[1,5,10,0].map(n=>'<button type="button" aria-pressed="'+(!n)+'" onclick="setProgramRange(this,'+n+')">'+
    (n?'Last '+n+(n===1?' Year':' Years'):'All Years')+'</button>').join('');
  const national=['All-Americans','Academic All-Americans'].map(label=>['all-american',label,nationalHonors.filter(a=>a.award===label)]);
- const honors=[...national,...honorMenu.filter(([key])=>key!=='all-american')].map(([key,label,list])=>
-   link('honors/'+key,'<b>'+(list||allSelections).length+'</b><span>'+label+' ›</span>')).join('');
+ const honors=[...national,...honorSets.filter(([key])=>key!=='all-american')].map(([key,label,list])=>
+   link('honors/'+key,'<b>'+list.length+'</b><span>'+label+' ›</span>')).join('');
  return '<div class="programHead"><h2>Program Totals</h2><div class="programRange" role="group" aria-label="Program totals by year">'+filters+'</div></div>'+
    '<div id="programFigures" aria-live="polite">'+programFigures(0)+'</div>'+
-   '<h2>All-Time Honors</h2><div class="honorCounts" aria-label="Award selections">'+honors+'</div>';
+   '<div class="programHead"><h2>All-Time Honors</h2>'+link('honors/all','Complete List ›')+'</div><div class="honorCounts" aria-label="Award selections">'+honors+'</div>';
 }
 function searchPlayers(value){
  const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
