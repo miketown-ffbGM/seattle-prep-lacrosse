@@ -410,7 +410,8 @@ aside.staffHeading #sub{margin-top:10px}
 #playerMatches a{display:flex;justify-content:space-between;gap:8px;padding:13px 15px;border-bottom:1px solid #dce1eb}
 #playerMatches a:hover{background:var(--tint)}
 
-.programHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 0 14px}
+.honorsFooter{text-align:right;margin:12px 0 24px}
+.programHead{border-bottom:1px solid #dce1eb;padding-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:24px 0 14px}
 .programHead h2{margin:0}
 .programRange{display:flex;gap:clamp(9px,2vw,21px)}
 .programRange button{padding:9px 0;background:none;border-radius:0;border-bottom:2px solid transparent;color:#535d70;font-size:14px}
@@ -1044,7 +1045,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!q('#moreLinks').hidden){showMore(false);q('#moreButton').focus()}
 });
 function programFigures(span){
- const seasons=years.filter(y=>!span||y>years[0]-span);
+ const seasons=years.filter(y=>inHistoryRange(y,span));
  const games=seasons.flatMap(y=>db[y][1]).filter(g=>Number.isFinite(g.g)&&Number.isFinite(g.b));
  const wins=games.filter(g=>g.g>g.b).length,ties=games.filter(g=>g.g===g.b).length;
  const pct=games.length?((wins+ties/2)*100/games.length).toFixed(1)+'%':'—';
@@ -1053,19 +1054,29 @@ function programFigures(span){
    ['State Championships',championshipYears.filter(y=>seasons.includes(y)).length,'history/championships']])+
    '<div class="programNote">'+range+' · '+games.length+' games · '+rec(games)+' overall</div>';
 }
+function inHistoryRange(y,span){
+ return !span || (y>years[0]-span && y<=years[0]);
+}
 function setProgramRange(button,span){
  button.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
- q('#programFigures').innerHTML=programFigures(span);
+ q('#historyFigures').innerHTML=historyFigures(span);
+}
+function historyFigures(span){
+ const national=['All-Americans','Academic All-Americans'].map(label=>['all-american',label,nationalHonors.filter(a=>a.award===label)]);
+ const honors=[...national,...honorSets.filter(([key])=>key!=='all-american')].map(([key,label,list])=>{
+   const count=list.filter(a=>inHistoryRange(a.y,span)).length;
+   return link('honors/'+key,'<b>'+count+'</b><span>'+label+' ›</span>');
+ }).join('');
+ const heading=!span?'All-Time Honors':(span===1?years[0]:(years[0]-span+1)+'–'+years[0])+' Honors';
+ return '<div id="programFigures">'+programFigures(span)+'</div>'+
+   '<h2>'+heading+'</h2><div class="honorCounts" aria-label="Award selections">'+honors+'</div>';
 }
 function historyOverview(){
- const filters=[1,5,10,0].map(n=>'<button type="button" aria-pressed="'+(!n)+'" onclick="setProgramRange(this,'+n+')">'+
+ const filters=[1,5,10,0].map(n=>'<button type="button" aria-controls="historyFigures" aria-pressed="'+(!n)+'" onclick="setProgramRange(this,'+n+')">'+
    (n?'Last '+n+(n===1?' Year':' Years'):'All Years')+'</button>').join('');
- const national=['All-Americans','Academic All-Americans'].map(label=>['all-american',label,nationalHonors.filter(a=>a.award===label)]);
- const honors=[...national,...honorSets.filter(([key])=>key!=='all-american')].map(([key,label,list])=>
-   link('honors/'+key,'<b>'+list.length+'</b><span>'+label+' ›</span>')).join('');
- return '<div class="programHead"><h2>Program Totals</h2><div class="programRange" role="group" aria-label="Program totals by year">'+filters+'</div></div>'+
-   '<div id="programFigures" aria-live="polite">'+programFigures(0)+'</div>'+
-   '<div class="programHead"><h2>All-Time Honors</h2>'+link('honors/all','Complete List ›')+'</div><div class="honorCounts" aria-label="Award selections">'+honors+'</div>';
+ return '<div class="programHead"><h2 id="rangeTitle">Program Totals &amp; Honors</h2><div class="programRange" role="group" aria-labelledby="rangeTitle">'+filters+'</div></div>'+
+   '<div id="historyFigures" aria-live="polite">'+historyFigures(0)+'</div>'+
+   '<div class="honorsFooter">'+link('honors/all','Complete List ›')+'</div>';
 }
 function searchPlayers(value){
  const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
