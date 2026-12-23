@@ -194,11 +194,6 @@ aside.staffHeading #sub{margin-top:10px}
 .seriesBook td:nth-child(2){text-align:center;color:#555}
 .seriesBook td:last-child{white-space:nowrap}
 .seriesBook td a{display:block}
-.historyHonors{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-.historyHonors a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:12px 16px;border-radius:7px;background:var(--sp);color:white;font-size:16px;font-weight:700;line-height:1.3;text-decoration:none}
-.historyHonors a:hover{background:color-mix(in srgb,var(--sp) 84%,black);text-decoration:none}
-.historyHonors a:focus-visible{outline:3px solid var(--sp);outline-offset:3px}
-@media(max-width:700px){.historyHonors{grid-template-columns:1fr;gap:9px}}
 .honorTabs{flex-wrap:wrap;gap:4px 18px}.metroGrid{align-items:start}
 .metroGroup h4{margin:16px 0 3px;font-size:inherit;text-transform:uppercase;letter-spacing:.06em}
 .metroRow:not([hidden]){display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #dde2eb}
@@ -206,7 +201,6 @@ aside.staffHeading #sub{margin-top:10px}
 @media(max-width:1100px){header nav a:not(:first-child){padding-inline:5px}}
 @media(max-width:940px){header nav a:not(:first-child){padding-inline:0;font-size:min(2.55vw,14px)}}
 
-@media(min-width:701px) and (max-width:960px){.historyHonors{grid-template-columns:repeat(2,1fr)}}
 [data-view="history"]>.row{flex-wrap:wrap}
 .playerHonors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:15px}
 .playerAward{display:flex;flex-direction:column;min-width:0}
@@ -311,7 +305,6 @@ aside.staffHeading #sub{margin-top:10px}
 #honorResults td,#honorResults th{text-align:left}
 #honorResults tr[hidden]{display:none}
 #honorResults td:first-child{width:5em;font-weight:bold}
-@media(min-width:701px) and (max-width:960px){.historyHonors a:first-child{grid-column:1/-1}}
 .milestones{align-items:start}
 .milestoneRow{border-top:1px solid #dce1eb;padding:12px 0}
 .milestoneRow div{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -410,9 +403,6 @@ aside.staffHeading #sub{margin-top:10px}
 @media(max-width:940px){#moreButton{padding:0;font-size:min(2.55vw,14px);min-height:44px}}
 @media(max-width:580px){#moreButton{flex:1 0 30%;font-size:13px}}
 
-.historyYears{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1vw,12px)}
-.historyYears a:first-child{grid-column:auto}
-.historyYears a{padding:6px 0;font-size:clamp(14px,4vw,18px)}
 .historyTotals .metrics{padding:7px 0}
 .historyTotals .metrics b{font-size:clamp(16px,4vw,21px);margin-bottom:1px}
 #playerSearch{width:100%;height:48px;padding:0 15px;font:inherit;border:1px solid #adb9cc;border-radius:7px}
@@ -1158,7 +1148,6 @@ else if(page==='history'&&id==='championships'){
 }
 else if(page==='history'&&id==='sources'){title='Sources';sub='Seattle Prep Lacrosse';html=audit()}
 else if(page==='history'&&!['archive','seasons','player-search'].includes(id)){sub='Seattle Prep Lacrosse';html=historyOverview()
- +'<h2>State Champions</h2><div class="historyHonors historyYears">'+championshipYears.slice().reverse().map(y=>link('history/championships/'+y,y)).join('')+'</div>'
  +seasonSummary('history',true)}
 else if(page==='history'&&id==='player-search'){title='Player Search';sub='All Varsity Seasons';html='<input aria-label="Player Search" id="playerSearch" type="search" placeholder="Search by first or last name" oninput="searchPlayers(this.value)" aria-controls="playerMatches"><div id="playerMatches" aria-live="polite"></div>'}
 else if(page==='history'){title='Season Archive';html=seasonSummary('history/seasons')+'<h2 id="varsityArchive">Varsity Archive</h2><p>Choose a season to view its roster, results and statistics. Records include all listed games, including exhibitions. No 2020 schedule was supplied.</p>'+table('Season|Record|GF|GA|Roster|Statistics',years.map(y=>{let [r,a]=db[y];return [jump(y,'schedule',y+' ›'),rec(a),sum(a,'g'),sum(a,'b'),jump(y,'roster','Roster'),jump(y,'stats','Stats')]}))+'<p>'+link('records/team-all-time','Record by opponent ›')+' &nbsp; '+jump(2027,'schedule','2027 schedule ›')+'</p>'}
