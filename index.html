@@ -225,7 +225,7 @@ aside.staffHeading #sub{margin-top:10px}
 .playerAward p{margin:0;line-height:1.45}
 .playerAward p+p{border-top:1px solid #dedede;margin-top:10px;padding-top:10px}
 @media(max-width:760px){.playerHonors{grid-template-columns:1fr;gap:0}.playerAward .card{padding:14px}}
-.careerTotals .metrics{align-items:start}
+.careerTotals .metrics{align-items:start;grid-template-columns:repeat(6,minmax(0,1fr))}
 .careerTotals small{display:block;text-wrap:balance;overflow-wrap:anywhere}
 @media(max-width:760px){.careerTotals .metrics small{font-size:clamp(8px,2.35vw,9px)}}
 #printView{float:right;position:relative;z-index:1;margin:0 0 6px 12px;width:48px;height:48px;border:0;border-radius:10px;padding:0;background:var(--sp);color:white;cursor:pointer}
@@ -334,11 +334,9 @@ aside.staffHeading #sub{margin-top:10px}
 .recordPeriods+.honorTabs{margin:-10px 0 18px;gap:0 20px}
 @media(max-width:600px){.recordPeriods+.honorTabs{gap:0 10px}.recordPeriods+.honorTabs a{font-size:14px;padding:10px 0}}
 .staffList .coachDate{display:block;color:#535d70;font-size:.85em;margin-top:8px}
-.careerTotals.withSaves .metrics{grid-template-columns:repeat(7,minmax(0,1fr))}
-@media(max-width:760px){
-.careerTotals.withSaves .metrics{grid-template-columns:repeat(10,minmax(0,1fr));row-gap:14px}
-.careerTotals.withSaves .metrics>div{grid-column:span 2}
-.careerTotals.withSaves .metrics>div:nth-child(n+6){grid-column:span 5}
+.careerTotals.withSaves .metrics{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:14px}
+@media(max-width:600px){
+.careerTotals:not(.withSaves) .metrics{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}
 }
 .portrait{display:block;position:relative;overflow:hidden;aspect-ratio:4/5;background:#edf0f5;border-radius:6px;flex:none;width:42px}
 .portrait img{position:absolute;top:0;left:50%;height:auto;max-width:none}
@@ -470,6 +468,17 @@ const q=s=>document.querySelector(s),link=(u,n)=>'<a href="#'+year+'/'+u+'">'+n+
  const content='<b>'+v+'</b><small>'+k+'</small>';
  return '<div>'+(href?link(href,content):content)+'</div>';
 }).join('')+'</div>',sum=(a,k)=>a.reduce((n,x)=>n+x[k],0),rec=a=>{let w=a.filter(g=>g.g>g.b).length;let t=a.filter(g=>g.g===g.b).length;return w+'–'+(a.length-w-t)+(t?'–'+t:'')},stat=(i,a)=>{let r=a.map(g=>P[i][4][g.i]).filter(Boolean),g=sum(r,0),b=sum(r,1);return [r.length,g,b,g+b,sum(r,2)]},goal=(i,a)=>goalTotals(a.map(g=>g.z[i]).filter(Boolean)),goalTotals=r=>{let s=sum(r,0),t=sum(r,1),m=r.some(v=>v[2]==null)?null:sum(r,2);if(r.some(v=>v[0]>v[1]))return [r.length,m??'—',s,'—','—','—','—'];return [r.length,m??'—',s,t,t-s,t?(100*s/t).toFixed(1)+'%':'—',m?((t-s)*48/m).toFixed(2):'—']},pos={D:'Defense',M:'Midfield',A:'Attack',G:'Goalie'},fh='GP|G|A|PTS|GB',zh='GP|MIN|SV|Shots|GA|SV%|GAA',fields=(a,k=3)=>ids.filter(i=>stat(i,a)[0]).sort((i,j)=>stat(j,a)[k]-stat(i,a)[k]),schedule=a=>table('Opponent|Result|Date|Type|Venue|Details',a.map(g=>[box(g)+((g.diff||g.missing)?' *':''),score(g),g.d,g.t,g.v,link('game/'+g.i,'Box score ›')])),buttons=(arr,sel,fn)=>'<div class=tabs>'+arr.map((n,i)=>'<button class="'+(i===sel?'on':'')+'" onclick="'+fn+'('+i+')">'+n+'</button>').join('')+'</div>';
+const won=g=>Number.isFinite(g.g)&&Number.isFinite(g.b)&&g.g>g.b;
+function playerLine(j,games){
+ const played=games.filter(g=>P[j][4][g.i]||g.z[j]);
+ return [played.length,played.filter(won).length,...stat(j,played).slice(1)];
+}
+function playerStatsTable(games){
+ const column=[2,3,4,5,1][sort-1];
+ const rows=ids.map(j=>[j,playerLine(j,games)]).filter(([,line])=>line[0]);
+ rows.sort((a,b)=>b[1][column]-a[1][column]);
+ return table('Player|GP|W|G|A|PTS|GB',rows.map(([j,line])=>[player(j),...line]));
+}
 let year,P,G,league,ids,filter=0,sort=1;
 function change(i){filter=i;render()}function order(i){sort=i+1;render()}
 const upcoming=window.varsity?.next.length||liveSeason?window.varsity.next:[
@@ -745,7 +754,7 @@ function buildRecords(grade=-1,post=false){
   const players=new Map(),games=[],seasons=[],playerSeasons=[],performances=[];
   for(const y of [...years].sort((a,b)=>b-a)){
     const [roster,results]=db[y];
-    const seasonRows=roster.map((p,j)=>({name:p[1],y,j,goals:0,assists:0,points:0,gb:0,saves:0,gp:0}));
+    const seasonRows=roster.map((p,j)=>({name:p[1],y,j,goals:0,assists:0,points:0,gb:0,saves:0,gp:0,wins:0}));
     playerSeasons.push(...seasonRows);
     seasons.push({name:String(y),y,losses:results.filter(g=>g.g<g.b).length,allowed:sum(results,"b"),wins:results.filter(g=>g.g>g.b).length,goals:sum(results,'g'),record:rec(results),gp:results.length});
     for(const g of results){
@@ -761,9 +770,9 @@ function buildRecords(grade=-1,post=false){
         const f=p[4][g.i],z=g.z[j];
         if(!f&&!z)return;
         const person={name:p[1],y,j};
-        const line={goals:f?.[0]||0,assists:f?.[1]||0,gb:f?.[2]||0,saves:z?.[0]||0,gp:1};
+        const line={goals:f?.[0]||0,assists:f?.[1]||0,gb:f?.[2]||0,saves:z?.[0]||0,gp:1,wins:+won(g)};
         line.points=line.goals+line.assists;
-        if(!players.has(p[5]))players.set(p[5],{...person,first:y,goals:0,assists:0,points:0,gb:0,saves:0,gp:0});
+        if(!players.has(p[5]))players.set(p[5],{...person,first:y,goals:0,assists:0,points:0,gb:0,saves:0,gp:0,wins:0});
         const total=players.get(p[5]);
         total.first=y;
         for(const key in line){total[key]+=line[key];seasonRows[j][key]+=line[key]}
@@ -776,10 +785,10 @@ function buildRecords(grade=-1,post=false){
     const rows=rankRecords(items.filter(x=>x[key]>0&&(type==="career"||eligible(x))).map(x=>({...x,value:x[key]})));
     groups.push({type,label,slug:type+'-'+key,rows});
   }
-  for(const [key,label] of Object.entries({goals:'Goals',assists:'Assists',points:'Points',gb:'Ground Balls',saves:'Goalie Saves',gp:'Games Played'})){
+  for(const [key,label] of Object.entries({goals:'Goals',assists:'Assists',points:'Points',gb:'Ground Balls',saves:'Goalie Saves',gp:'Games Played',wins:'Wins'})){
     add('career',key,label,[...players.values()]);
     add('single-season',key,label,playerSeasons);
-    if(key!=='gp')add('game',key,label,performances);
+    if(key!=='gp'&&key!=='wins')add('game',key,label,performances);
   }
   if(post)return {groups,note:'<p class="recordNote">Player statistics are available for '+(playoffCount-missing)+' of '+playoffCount+' playoff games since 2002. '+(conflicts?'In '+conflicts+' games, individual goals differ from the final score. ':'')+'Rankings use reported player totals.</p>'};
   groups.push(...streakRecords(db,eligible));
@@ -1146,7 +1155,7 @@ observer.observe(wall);
 year=years.includes(+yy)?+yy:years[0];[P,G,league]=db[year];ids=P.map((p,i)=>i);
 legend=G.some(x=>x.diff||x.missing)?'<p>* Some games have missing or conflicting stats. Open the box score for details. Team goals use final scores.</p>':'';
 q('section small').textContent='Seattle Prep  /  Boys varsity  /  '+year;
-let i=+id,g=G[i],p=P[i],nav={home:'Overview',roster:'Roster',schedule:'Schedule & Results',stats:'Stats',records:'Records',coaches:'Coaches','beyond-prep':'Beyond Prep',history:'History'},title=page==='schedule'?year+' Schedule & Results':nav[page]||'Seattle Prep Lacrosse',sub=year+' season • Seattle, Washington',html='',ex=G.some(x=>x.t==='Exhibition'),types=['All games','League','Non-League','Playoffs',...(ex?['Exhibition','Exclude exhibitions']:[])],a=G.filter(x=>filter===5?x.t!=='Exhibition':!filter||x.t===types[filter]),tabs='<div class=tools>'+buttons(types,filter,'change')+'</div>',summary=metrics([['Overall',rec(G)],['League',rec(G.filter(x=>x.t==='League'))],['Playoffs',rec(G.filter(x=>x.t==='Playoffs'))],['Goals For',sum(G,'g')],['Against',sum(G,'b')]]),goalTable=(a,heading='Goalies')=>'<h2>'+heading+'</h2>'+table('Player|'+zh,ids.filter(j=>goal(j,a)[0]).map(j=>[player(j),...goal(j,a)])),notes='<p>'+(page==='player'?'Career and season GP count each game once across field and goalie logs.':'GP counts appearances listed in each table. Goalie and field logs are separate.')+' GAA is per 48 minutes. Shots and rates are withheld when saves exceed listed shots. A dash means no entry.</p>';
+let i=+id,g=G[i],p=P[i],nav={home:'Overview',roster:'Roster',schedule:'Schedule & Results',stats:'Stats',records:'Records',coaches:'Coaches','beyond-prep':'Beyond Prep',history:'History'},title=page==='schedule'?year+' Schedule & Results':nav[page]||'Seattle Prep Lacrosse',sub=year+' season • Seattle, Washington',html='',ex=G.some(x=>x.t==='Exhibition'),types=['All games','League','Non-League','Playoffs',...(ex?['Exhibition','Exclude exhibitions']:[])],a=G.filter(x=>filter===5?x.t!=='Exhibition':!filter||x.t===types[filter]),tabs='<div class=tools>'+buttons(types,filter,'change')+'</div>',summary=metrics([['Overall',rec(G)],['League',rec(G.filter(x=>x.t==='League'))],['Playoffs',rec(G.filter(x=>x.t==='Playoffs'))],['Goals For',sum(G,'g')],['Against',sum(G,'b')]]),goalTable=(a,heading='Goalies')=>'<h2>'+heading+'</h2>'+table('Player|'+zh,ids.filter(j=>goal(j,a)[0]).map(j=>[player(j),...goal(j,a)])),notes='<p>'+(page==='player'||page==='stats'?'GP counts games with a field or goalie entry once. W counts Prep wins in those games. Goalie tables show goalie appearances only.':'GP counts appearances listed in each table. Goalie and field logs are separate.')+' GAA is per 48 minutes. Shots and rates are withheld when saves exceed listed shots. A dash means no entry.</p>';
 syncProfileUrl(page==='player'?p:null);
 q('nav').innerHTML='<a href="#'+years[0]+'/home"><img width="113" height="204" alt="" src="'+prepMark+'">Seattle Prep Lacrosse</a>'+Object.entries(nav).slice(1,-1).map(([k,v])=>(k==='schedule'||k==='roster')?jump(2027,k,v):link(k,v)).join('')+'<button type="button" id="moreButton" aria-controls="moreLinks" aria-expanded="false" class="'+(['history','honors'].includes(page)?'selected':'')+'">More +</button>';
 q('#moreLinks').hidden=true;
@@ -1173,7 +1182,7 @@ else if(page==='roster'){
 setPrintView(P.length>0);
 html='<input placeholder="Search name, position or number" aria-label="Search roster" oninput="search(this.value)"><h2>Varsity · '+P.length+' Players</h2>'+'<div id="rosterTable">'+rosterTable(0,1)+'</div>'
 }else if(page==='schedule'){html=tabs+summary+(year<=2003?'<p>Seattle Prep competed as the Panthers. Playoff rounds are inferred from the schedule and standings.</p>':'')+coverage(a)+scheduleView(a,year)+legend}
-else if(page==='stats'){html=tabs+coverage(a)+'<div class="seasonTotals statsTotals">'+metrics([['Record',rec(a)],['Goals',sum(a,'g')],['Assists',sum(ids.map(j=>stat(j,a)),2)],['Ground Balls',sum(ids.map(j=>stat(j,a)),4)]])+'</div><h2>Player Stats</h2>'+buttons(['Goals','Assists','Points','Ground Balls'],sort-1,'order')+table('Player|'+fh,fields(a,sort).map(j=>[player(j),...stat(j,a)]))+goalTable(a,'Goalie Stats')+legend+notes}
+else if(page==='stats'){html=tabs+coverage(a)+'<div class="seasonTotals statsTotals">'+metrics([['Record',rec(a)],['Goals',sum(a,'g')],['Assists',sum(ids.map(j=>stat(j,a)),2)],['Ground Balls',sum(ids.map(j=>stat(j,a)),4)]])+'</div><h2>Player Stats</h2>'+buttons(['Goals','Assists','Points','Ground Balls','Wins'],sort-1,'order')+playerStatsTable(a)+goalTable(a,'Goalie Stats')+legend+notes}
 else if(page==='game'&&g){title='Box Score';sub='';html='<p>'+link('schedule','‹ Schedule')+' &nbsp; '+ext(src+'Game.asp?LgID='+league+'&GID='+g.id,'Both teams on Sportability')+'</p><h2>Seattle Prep Box Score</h2>'+(g.missing?warning(g):table('Player|'+fh,fields([g]).map(j=>[player(j),...stat(j,[g])]))+goalTable([g])+warning(g)+notes)}
 else if(page==='player'&&p){
 
@@ -1257,18 +1266,16 @@ function search(s){document.querySelectorAll('tbody tr').forEach(r=>r.hidden=!Ar
 const team=[341675,338154,333832,329364,325242,321802,306247,296801,285908,273744,261012,245787,228179,208943,187592,162845,144391,125705,105612,83679,58830,43258,23147,12695],source=y=>src+'schedule.asp?LgID='+db[y][2]+'&Filter='+team[years.indexOf(y)],jump=(y,path,label)=>'<a href="#'+y+'/'+path+'">'+label+'</a>',warning=g=>g.missing?'<p>Sportability lists the result but no Seattle Prep player statistics for this game.</p>':!g.diff?'':g.tag==='Forfeit'?'<p>Forfeit • no player statistics.</p>':!fields([g]).length?'<p>No individual statistics were posted.</p>':'<p>Sportability credits players with '+(g.g+g.diff)+' goals and lists '+g.g+' on the scoreboard. Both figures are preserved.</p>';
 function selector(page,p){const suffix=page==='schedule'&&location.hash.endsWith('/table')?'/table':'';return '<div class=row><label>Season &nbsp; <select style="font: bold 16px Arial;color:var(--sp);padding:8px;border-radius:6px" onchange="location.hash=this.value">'+(!liveSeason&&['roster','schedule'].includes(page)?'<option value="2027/'+page+suffix+'" '+(location.hash==='#2027/'+page+suffix?'selected':'')+'>2027</option>':'')+years.map(y=>{let j=p?db[y][0].findIndex(x=>x[5]===p[5]):-1;return page==='player'&&j<0?'':'<option value="'+y+'/'+(page==='player'?'player/'+j:page==='game'?'schedule':page||'home')+suffix+'" '+(y===year&&(liveSeason||location.hash!=='#2027/'+page+suffix)?'selected':'')+'>'+y+'</option>'}).join('')+'</select></label>'+(page==='schedule'?'':link(page==='history/seasons'?'history/archive':'history/seasons','Season archive ›'))+'</div>'}
 function career(uid){
-let rows=[],keepers=[],total=[0,0,0,0,0],old=P;
-const postseason=[0,0,0,0,0],playoffSaves=[];
-try{for(let y of years){let a=db[y][1];P=db[y][0];let j=P.findIndex(x=>x[5]===uid);if(j<0)continue;let x=P[j],s=stat(j,a),z=goal(j,a),yearLink=jump(y,'player/'+j+'/log',y+' ›');
-s[0]=a.filter(g=>x[4][g.i]||g.z[j]).length;
+let rows=[],keepers=[],total=[0,0,0,0,0,0],old=P;
+const postseason=[0,0,0,0,0,0],playoffSaves=[];
+try{for(let y of years){let a=db[y][1];P=db[y][0];let j=P.findIndex(x=>x[5]===uid);if(j<0)continue;let x=P[j],s=playerLine(j,a),z=goal(j,a),yearLink=jump(y,'player/'+j+'/log',y+' ›');
 const playoffs=a.filter(g=>g.t==='Playoffs'&&(x[4][g.i]||g.z[j]));
-const line=stat(j,playoffs);
-line[0]=playoffs.length;
+const line=playerLine(j,playoffs);
 line.forEach((v,k)=>postseason[k]+=v);
 for(const g of playoffs)if(g.z[j])playoffSaves.push(g.z[j]);
 rows.push([yearLink,x[0],x[1],x[2],x[3]||'—',...s]);total=total.map((v,k)=>v+s[k]);if(z[0])keepers.push([yearLink,...z])}}finally{P=old}
 function careerBox(title,values,saves=[]){
- const items=['Games Played','Goals','Assists','Points','Ground Balls'].map((label,k)=>[label,values[k]]);
+ const items=['Games Played','Wins','Goals','Assists','Points','Ground Balls'].map((label,k)=>[label,values[k]]);
  if(saves.length){
   const z=goalTotals(saves);
   items.push(['Saves',z[2]],['Save %',z[5]]);
@@ -1278,7 +1285,7 @@ function careerBox(title,values,saves=[]){
 const summary=careerBox('Career Summary',total)+(postseason[0]?careerBox('Career Postseason Summary',postseason,playoffSaves):'');
 const extras=collegeProfile(uid)+metroProfile(uid);
 const panel=playerPhotos[uid]?'<div class="profileSummary'+(postseason[0]||extras?'':' solo')+'"><div>'+extras+summary+'</div>'+portrait(uid)+'</div>':extras+summary;
-return panel+'<h2>Season Summaries</h2>'+(review.includes(uid.split('-')[0])?'<p><b>Provisional match.</b> Source names or class years differ or are incomplete. Check the entries below.</p>':'')+table('Season|#|Listed name|Pos|Grad|'+fh,[...rows,['Total','','','','',...total]])+(keepers.length?'<h2>Goalie Seasons</h2>'+table('Year|'+zh,keepers):'')+'<p>Choose a year for its game log. Totals use available box scores only, including exhibitions.</p>'
+return panel+'<h2>Season Summaries</h2>'+(review.includes(uid.split('-')[0])?'<p><b>Provisional match.</b> Source names or class years differ or are incomplete. Check the entries below.</p>':'')+table('Season|#|Listed name|Pos|Grad|GP|W|G|A|PTS|GB',[...rows,['Total','','','','',...total]])+(keepers.length?'<h2>Goalie Seasons</h2>'+table('Year|'+zh,keepers):'')+'<p>Choose a year for its game log. Totals use available box scores only, including exhibitions.</p>'
 }
 
 
