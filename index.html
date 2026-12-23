@@ -72,7 +72,7 @@ header nav a:focus-visible{outline:2px solid white;outline-offset:-3px}
 @media(max-width:940px){:root{scroll-padding-top:106px}header nav a:first-child{min-height:52px}header nav img{width:auto;height:41px}header nav a:not(:first-child){padding:0;min-height:44px}header nav a:not(:first-child)::after{left:0;right:0;height:3px}}
 @media(prefers-reduced-motion:reduce){header nav a::after{transition:none!important}}
 
-.tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:20px 0}
+.tools{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:20px 0}
 .scheduleLinks{display:grid;justify-items:start;gap:10px}
 #metroStandings{scroll-margin-top:12px}
 .tools .tabs{margin:0}.tools button{font-family:inherit}
@@ -223,7 +223,7 @@ aside.staffHeading #sub{margin-top:10px}
  .printable [data-view="roster"]>.row:first-child,
  .printable [data-view="roster"]>h2,
  .printable #rosterTable th button span,
- .printable [data-view="stats"]>.row:first-child{display:none!important}
+ .printable [data-view="stats"]>.tools,.printable [data-view="stats"]>.row:first-child{display:none!important}
  .printable #rosterTable th button{display:inline!important;margin:0;padding:0;color:inherit}
  .printable aside,.printable main,.printable aside section{max-width:none;width:auto;margin:0;padding:0;overflow:visible}
  .printable aside section:before{content:"Seattle Prep Lacrosse";display:block;margin-bottom:7pt;font-weight:bold}
@@ -621,6 +621,7 @@ return rows?.length?'<div class=row id="metroStandings" tabindex="-1"><h2>Metro 
 function spring(){
 document.body.classList.remove('landing');
 const allGames=[...(liveSeason?.games||[]),...upcoming],away=allGames.filter(g=>g.o.startsWith('at ')).length;
+q('#sub').classList.remove('resultHeader');
 q('aside h1').textContent='2027 Schedule';q('#sub').textContent='Boys varsity • '+allGames.length+' games • '+(allGames.length-away)+' home · '+away+' away';
 q('nav a[href="#2027/schedule"]').className='active';
 let games=allGames.filter(g=>[true,!g.o.startsWith('at '),g.o.startsWith('at '),g.t==='League',g.t==='Non-League'][filter]);
@@ -1118,7 +1119,7 @@ observer.observe(wall);
 year=years.includes(+yy)?+yy:years[0];[P,G,league]=db[year];ids=P.map((p,i)=>i);
 legend=G.some(x=>x.diff||x.missing)?'<p>* Some games have missing or conflicting stats. Open the box score for details. Team goals use final scores.</p>':'';
 q('section small').textContent='Seattle Prep  /  Boys varsity  /  '+year;
-let i=+id,g=G[i],p=P[i],nav={home:'Overview',roster:'Roster',schedule:'Schedule & Results',stats:'Stats',records:'Records',coaches:'Coaches','beyond-prep':'Beyond Prep',history:'History'},title=page==='schedule'?year+' Schedule & Results':nav[page]||'Seattle Prep Lacrosse',sub=year+' season • Seattle, Washington',html='',ex=G.some(x=>x.t==='Exhibition'),types=['All games','League','Non-League','Playoffs',...(ex?['Exhibition','Exclude exhibitions']:[])],a=G.filter(x=>filter===5?x.t!=='Exhibition':!filter||x.t===types[filter]),tabs=buttons(types,filter,'change'),summary=metrics([['Overall',rec(G)],['League',rec(G.filter(x=>x.t==='League'))],['Playoffs',rec(G.filter(x=>x.t==='Playoffs'))],['Goals For',sum(G,'g')],['Against',sum(G,'b')]]),goalTable=(a,heading='Goalies')=>'<h2>'+heading+'</h2>'+table('Player|'+zh,ids.filter(j=>goal(j,a)[0]).map(j=>[player(j),...goal(j,a)])),notes='<p>'+(page==='player'?'Career and season GP count each game once across field and goalie logs.':'GP counts appearances listed in each table. Goalie and field logs are separate.')+' GAA is per 48 minutes. Shots and rates are withheld when saves exceed listed shots. A dash means no entry.</p>';
+let i=+id,g=G[i],p=P[i],nav={home:'Overview',roster:'Roster',schedule:'Schedule & Results',stats:'Stats',records:'Records',coaches:'Coaches','beyond-prep':'Beyond Prep',history:'History'},title=page==='schedule'?year+' Schedule & Results':nav[page]||'Seattle Prep Lacrosse',sub=year+' season • Seattle, Washington',html='',ex=G.some(x=>x.t==='Exhibition'),types=['All games','League','Non-League','Playoffs',...(ex?['Exhibition','Exclude exhibitions']:[])],a=G.filter(x=>filter===5?x.t!=='Exhibition':!filter||x.t===types[filter]),tabs='<div class=tools>'+buttons(types,filter,'change')+'</div>',summary=metrics([['Overall',rec(G)],['League',rec(G.filter(x=>x.t==='League'))],['Playoffs',rec(G.filter(x=>x.t==='Playoffs'))],['Goals For',sum(G,'g')],['Against',sum(G,'b')]]),goalTable=(a,heading='Goalies')=>'<h2>'+heading+'</h2>'+table('Player|'+zh,ids.filter(j=>goal(j,a)[0]).map(j=>[player(j),...goal(j,a)])),notes='<p>'+(page==='player'?'Career and season GP count each game once across field and goalie logs.':'GP counts appearances listed in each table. Goalie and field logs are separate.')+' GAA is per 48 minutes. Shots and rates are withheld when saves exceed listed shots. A dash means no entry.</p>';
 q('nav').innerHTML='<a href="#'+years[0]+'/home"><img width="113" height="204" alt="" src="'+prepMark+'">Seattle Prep Lacrosse</a>'+Object.entries(nav).slice(1,-1).map(([k,v])=>(k==='schedule'||k==='roster')?jump(2027,k,v):link(k,v)).join('')+'<button type="button" id="moreButton" aria-controls="moreLinks" aria-expanded="false" class="'+(['history','honors'].includes(page)?'selected':'')+'">More +</button>';
 q('#moreLinks').hidden=true;
 q('#moreLinks').innerHTML=link('history','History')+link('honors/all-american','All-Americans')+link('history/championships','Championship History')+link('history/seasons','Season Archive')+link('history/player-search','Player Search')+link('history/sources','Sources');
@@ -1143,7 +1144,7 @@ else if(page==='records'){q('section small').textContent='Seattle Prep / Boys va
 else if(page==='roster'){
 setPrintView(P.length>0);
 html='<input placeholder="Search name, position or number" aria-label="Search roster" oninput="search(this.value)"><h2>Varsity · '+P.length+' Players</h2>'+'<div id="rosterTable">'+rosterTable(0,1)+'</div>'
-}else if(page==='schedule'){html=summary+tabs+(year<=2003?'<p>Seattle Prep competed as the Panthers. Playoff rounds are inferred from the schedule and standings.</p>':'')+coverage(a)+scheduleView(a,year)+legend}
+}else if(page==='schedule'){html=tabs+summary+(year<=2003?'<p>Seattle Prep competed as the Panthers. Playoff rounds are inferred from the schedule and standings.</p>':'')+coverage(a)+scheduleView(a,year)+legend}
 else if(page==='stats'){html=tabs+coverage(a)+'<div class="seasonTotals statsTotals">'+metrics([['Record',rec(a)],['Goals',sum(a,'g')],['Assists',sum(ids.map(j=>stat(j,a)),2)],['Ground Balls',sum(ids.map(j=>stat(j,a)),4)]])+'</div><h2>Player Stats</h2>'+buttons(['Goals','Assists','Points','Ground Balls'],sort-1,'order')+table('Player|'+fh,fields(a,sort).map(j=>[player(j),...stat(j,a)]))+goalTable(a,'Goalie Stats')+legend+notes}
 else if(page==='game'&&g){title='Box Score';sub='';html='<p>'+link('schedule','‹ Schedule')+' &nbsp; '+ext(src+'Game.asp?LgID='+league+'&GID='+g.id,'Both teams on Sportability')+'</p><h2>Seattle Prep Box Score</h2>'+(g.missing?warning(g):table('Player|'+fh,fields([g]).map(j=>[player(j),...stat(j,[g])]))+goalTable([g])+warning(g)+notes)}
 else if(page==='player'&&p){
