@@ -412,8 +412,6 @@ aside.staffHeading #sub{margin-top:10px}
 #moreButton{border:0;background:transparent;color:white;line-height:21px;font-family:inherit;font-size:14px;font-weight:700;padding:0 16px;cursor:pointer;position:relative;margin:0}
 #moreButton:is(:hover,:focus-visible,[aria-expanded=true],.selected)::after{content:"";position:absolute;bottom:3px;height:4px;background:white;left:5px;right:5px;border-radius:5px}
 #moreLinks{position:absolute;top:100%;right:max(4%,calc(50% - 552px));background:white;border-radius:0 0 10px 10px;box-shadow:0 6px 18px #0003;padding:6px;max-height:60vh;overflow:auto}
-#moreLinks .giftHelp{margin:0 18px 10px;width:min(225px,65vw);font:14px/1.45 Arial,sans-serif;color:#344560;text-transform:none;white-space:normal}
-#moreLinks .giftHelp button{background:white;color:var(--sp);border:1px solid #ccd3df;border-radius:5px;padding:7px 10px;margin-top:8px;font:bold 13px Arial;cursor:pointer}
 #moreLinks a{display:block;padding:13px 18px;color:var(--sp);font-size:14px}
 #moreLinks a:is(:hover,:focus-visible){background:#eef4ff;border-radius:5px}
 @media(max-width:1140px){#moreButton{padding:0 6px}}
@@ -1195,13 +1193,7 @@ let i=+id,g=G[i],p=P[i],nav={home:'Overview',roster:'Roster',schedule:'Schedule 
 syncProfileUrl(page==='player'?p:null);
 q('nav').innerHTML='<a href="#'+years[0]+'/home"><img width="113" height="204" alt="" src="'+prepMark+'">Seattle Prep Lacrosse</a>'+Object.entries(nav).slice(1,-1).map(([k,v])=>(k==='schedule'||k==='roster')?jump(2027,k,v):link(k,v)).join('')+'<button type="button" id="moreButton" aria-controls="moreLinks" aria-expanded="false" class="'+(['history','honors','analytics'].includes(page)?'selected':'')+'">More +</button>';
 q('#moreLinks').hidden=true;
-q('#moreLinks').innerHTML=link('history','History')+link('analytics','Analytics')+link('honors/all-american','All-Americans')+link('history/championships','Championship History')+link('history/seasons','Season Archive')+link('history/player-search','Player Search')+link('history/sources','Sources')+`<a href="https://www.seaprep.org/support-prep/give" target="_blank" rel="noopener" aria-describedby="giftHelp" style="border-top:1px solid #dce1eb;padding-bottom:5px">Donate <span aria-hidden="true">↗</span></a><div class="giftHelp" id="giftHelp">Choose “Other (please specify)” and enter <strong>Seattle Prep Boys Lacrosse</strong> as the fund name.<br><button type="button" aria-live="polite">Copy fund name</button></div>`;
-q('#giftHelp button').onclick=async function(){
- const fund=q('#giftHelp strong');
- try{await navigator.clipboard.writeText(fund.textContent);this.textContent='Fund name copied'}
- catch{window.getSelection().selectAllChildren(fund);this.textContent='Select Copy to copy the name'}
- setTimeout(()=>this.textContent='Copy fund name',3000);
-};
+q('#moreLinks').innerHTML=link('history','History')+link('analytics','Analytics')+link('honors/all-american','All-Americans')+link('history/championships','Championship History')+link('history/seasons','Season Archive')+link('history/player-search','Player Search')+link('history/sources','Sources')+`<a href="https://www.seaprep.org/support-prep/give" target="_blank" rel="noopener">Donate</a>`;
 if(ex)legend='<p>All games includes exhibitions. Ties appear after wins and losses.</p>'+legend;
 const coverage=list=>{let n=list.filter(x=>x.missing).length;return n?'<p>Seattle Prep player statistics are available for '+(list.length-n)+' of '+list.length+' games. Team scores include every result.</p>':''};
 if(+yy===2027&&page==='schedule')return spring();
