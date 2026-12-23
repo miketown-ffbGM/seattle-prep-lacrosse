@@ -195,6 +195,22 @@ function seasonRankings(seasons,options){
   grid+='<line x1="'+x(v)+'" x2="'+x(v)+'" y2="100%" stroke="#dae2ee"/><text x="'+x(v)+'" y="100%" dy="18" text-anchor="middle">'+v+'</text>';
  for(let v=top;v<=bottom;v++)
   grid+='<line y1="'+y(v)+'" y2="'+y(v)+'" x2="100%" stroke="#dae2ee"/><text x="-10" y="'+y(v)+'" dy="4" text-anchor="end">'+v+'</text>';
+ requestAnimationFrame(()=>{
+  const svg=q('#rankingPlot svg');
+  if(!svg)return;
+  const observer=new ResizeObserver(()=>{
+   if(!svg.isConnected){observer.disconnect();return}
+   const w=svg.clientWidth,h=svg.clientHeight;
+   if(!w)return;
+   const pts=seasons.map(s=>({year:s.y,x:w*parseFloat(x(s.gf))/100,y:h*parseFloat(y(s.ga))/100,r:Math.max(2,17*Math.sqrt(s.pct/100))}));
+   const labels=rankingLabels(pts,w,h);
+   svg.querySelector('.yearLabels').innerHTML=labels.map(({p,x,y})=>{
+    const d=Math.hypot(x-p.x,y-p.y),k=p.r/d;
+    return '<line x1="'+(p.x+k*(x-p.x))+'" y1="'+(p.y+k*(y-p.y))+'" x2="'+x+'" y2="'+y+'" stroke="#506583"/>';
+   }).join('')+labels.map(({p,x,y})=>'<text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" style="font:bold 12px Arial;fill:#102448;stroke:white;stroke-width:4;paint-order:stroke;stroke-linejoin:round">'+p.year+'</text>').join('');
+  });
+  observer.observe(svg);
+ });
  const dots=seasons.map((s,i)=>{
   const r=Math.max(2,17*Math.sqrt(s.pct/100));
   const pos=' cx="'+x(s.gf)+'" cy="'+y(s.ga)+'"';
@@ -206,7 +222,37 @@ function seasonRankings(seasons,options){
  '<div class="chartLegend"><span><i style="background:#003595"></i>Bubble area shows winning percentage</span><span><i style="background:#003595;outline:2px solid #e9ad22"></i>State champions</span></div>'+
  '<p>Teams in the upper right scored more and allowed fewer goals. Select a bubble or choose a season to see its record.</p>'+
  '<div class="chartPlot" id="rankingPlot" style="margin:22px 0 28px"><div class="axisCaption" style="margin-bottom:14px">↑ Goals allowed per game (fewer is better)</div>'+
- '<svg width="100%" height="420" role="img" aria-label="Season scoring and defense. Choose a year above for exact figures.">'+grid+dots+
+ '<svg width="100%" height="420" style="height:clamp(420px,calc(860px - 60vw),650px)" role="img" aria-label="Season scoring and defense. Choose a year above for exact figures.">'+grid+dots+'<g class="yearLabels" pointer-events="none"></g>'+
  '<circle class="picked" cx="'+x(s.gf)+'" cy="'+y(s.ga)+'" r="'+(4+Math.max(2,17*Math.sqrt(s.pct/100)))+'" fill="none" stroke="#142139" stroke-width="2" pointer-events="none"/></svg></div>'+
  '<div class="axisCaption" style="text-align:center">Goals scored per game →</div><div class="chartDetail" id="rankingDetail">'+chartDetail('ranking',last)+'</div></div>';
+}
+
+function rankingLabels(pts,w,h){
+ const placed=[];
+ const gap=(a,b)=>Math.hypot(Math.max(0,Math.abs(a.x-b.x)-16),Math.max(0,Math.abs(a.y-b.y)-8));
+ const segment=(a,b,c)=>{
+  const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((c.x-a.x)*dx+(c.y-a.y)*dy)/(dx*dx+dy*dy)));
+  return Math.hypot(a.x+t*dx-c.x,a.y+t*dy-c.y);
+ };
+ const density=p=>pts.filter(a=>Math.hypot(p.x-a.x,p.y-a.y)<65).length;
+ for(const p of [...pts].sort((a,b)=>density(b)-density(a))){
+  let best,score=Infinity;
+  for(let d=12;d<=220 && d<score;d+=3){
+   for(let j=0;j<40;j++){
+    const angle=j*Math.PI/20,x=p.x+d*Math.sin(angle),y=p.y-d*Math.cos(angle),b={x,y,p};
+    if(x<16||x>w-16||y<9||y>h-9)continue;
+    if(placed.some(a=>Math.abs(x-a.x)<35&&Math.abs(y-a.y)<17)||pts.some(a=>gap(a,b)<a.r+3))continue;
+    let cost=d+j*.03;
+    for(const a of pts)if(a!==p&&segment(p,b,a)<a.r+1)cost+=55;
+    for(const a of placed){
+     if(segment(p,b,a)<14||segment(a.p,a,b)<14)cost+=60;
+     const side=(u,v,z)=>(v.x-u.x)*(z.y-u.y)-(v.y-u.y)*(z.x-u.x);
+     if(side(p,b,a)*side(p,b,a.p)<0&&side(a.p,a,p)*side(a.p,a,b)<0)cost+=80;
+    }
+    if(cost<score){score=cost;best=b}
+   }
+  }
+  if(best)placed.push(best);
+ }
+ return placed;
 }
