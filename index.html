@@ -426,10 +426,16 @@ aside.staffHeading #sub{margin-top:10px}
 .programRange button{padding:9px 0;background:none;border-radius:0;border-bottom:2px solid transparent;color:#535d70;font-size:14px}
 .programRange button:is(:hover,[aria-pressed=true]){border-color:var(--sp);color:var(--sp)}
 #programFigures{background:var(--sp);border-radius:10px;color:white;text-align:center;padding:22px 0 14px}
-#programFigures .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:0;border:0}
+#programFigures .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:0;border:0}
 #programFigures .metrics div+div{border-left:1px solid #ffffff45}
 #programFigures .metrics b{color:white;font-size:clamp(25px,5vw,46px);line-height:1.1}
 #programFigures .metrics small{color:white;font-size:clamp(10px,1.8vw,15px);letter-spacing:0}
+#programFigures a{display:block;color:white;text-decoration:none}
+#programFigures a:is(:hover,:focus-visible) small{text-decoration:underline}
+@media(max-width:700px){
+ #programFigures .metrics{grid-template-columns:repeat(2,1fr);row-gap:16px}
+ #programFigures .metrics div:nth-child(3){border-left:0}
+}
 #programFigures .programNote{color:#e0ebff;font-size:13px;margin-top:16px}
 .honorCounts{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 @media(max-width:960px){.honorCounts{grid-template-columns:repeat(2,1fr)}.honorCounts a:last-child{grid-column:1/-1}}
@@ -450,7 +456,10 @@ for(const games of [...Object.values(db).map(season=>season[1]),window.varsity?.
  for(const game of games)if(/^non-?league$/i.test(game.t))game.t='Non-League';
 }
 const years=Object.keys(db).map(Number).sort((a,b)=>b-a),review=["ajwilkens","alexvincent","andrewbjorkman","andrewmcclure","andrewmerrill","andrewparietti","andrewsauvage","claytoncomiskey","conorcarroll","dylanmoorleghen","erikdemaree","gavinoboyle","kenvoeller","kirkpiper","lewthayer","mattfeider","maxbertellotti","mikesangeorzan","miketravers","natethramer","nickmalshuk","nickpigott","nickritchey","nickspano","peterichards","ryancorr","sambernoski","shaneoneill","taariqvenegas","tonymalshuk","tripmaguire","chazwitter", "ryanday", "jacknelson", "trumanneuburger", "callumskillestad", "charlesgwynn", "taariqvenegas", "connerlongton", "natmenbere", "olliesevilla", "bennettlingg"];
-const q=s=>document.querySelector(s),link=(u,n)=>'<a href="#'+year+'/'+u+'">'+n+'</a>',src='https://secure.sportability.com/spx/Leagues/',ext=(u,n)=>'<a target="_blank" rel="noopener" href="'+u+'">'+n+' ↗</a>',player=i=>link('player/'+i,P[i][1]),box=g=>link('game/'+g.i,g.o),score=g=>'<b class="'+(g.g>g.b?'win">W':g.g===g.b?'tie">T':'loss">L')+' '+g.g+'–'+g.b+(g.tag?' '+g.tag:'')+'</b>',table=(head,rows)=>'<div class=scroll><table'+(head.startsWith('Rank|')?' class="leaderboard"':'')+'><thead><tr>'+head.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>',metrics=items=>'<div class=metrics>'+items.map(([k,v])=>'<div><b>'+v+'</b><small>'+k+'</small></div>').join('')+'</div>',sum=(a,k)=>a.reduce((n,x)=>n+x[k],0),rec=a=>{let w=a.filter(g=>g.g>g.b).length;let t=a.filter(g=>g.g===g.b).length;return w+'–'+(a.length-w-t)+(t?'–'+t:'')},stat=(i,a)=>{let r=a.map(g=>P[i][4][g.i]).filter(Boolean),g=sum(r,0),b=sum(r,1);return [r.length,g,b,g+b,sum(r,2)]},goal=(i,a)=>goalTotals(a.map(g=>g.z[i]).filter(Boolean)),goalTotals=r=>{let s=sum(r,0),t=sum(r,1),m=r.some(v=>v[2]==null)?null:sum(r,2);if(r.some(v=>v[0]>v[1]))return [r.length,m??'—',s,'—','—','—','—'];return [r.length,m??'—',s,t,t-s,t?(100*s/t).toFixed(1)+'%':'—',m?((t-s)*48/m).toFixed(2):'—']},pos={D:'Defense',M:'Midfield',A:'Attack',G:'Goalie'},fh='GP|G|A|PTS|GB',zh='GP|MIN|SV|Shots|GA|SV%|GAA',fields=(a,k=3)=>ids.filter(i=>stat(i,a)[0]).sort((i,j)=>stat(j,a)[k]-stat(i,a)[k]),schedule=a=>table('Opponent|Result|Date|Type|Venue|Details',a.map(g=>[box(g)+((g.diff||g.missing)?' *':''),score(g),g.d,g.t,g.v,link('game/'+g.i,'Box score ›')])),buttons=(arr,sel,fn)=>'<div class=tabs>'+arr.map((n,i)=>'<button class="'+(i===sel?'on':'')+'" onclick="'+fn+'('+i+')">'+n+'</button>').join('')+'</div>';
+const q=s=>document.querySelector(s),link=(u,n)=>'<a href="#'+year+'/'+u+'">'+n+'</a>',src='https://secure.sportability.com/spx/Leagues/',ext=(u,n)=>'<a target="_blank" rel="noopener" href="'+u+'">'+n+' ↗</a>',player=i=>link('player/'+i,P[i][1]),box=g=>link('game/'+g.i,g.o),score=g=>'<b class="'+(g.g>g.b?'win">W':g.g===g.b?'tie">T':'loss">L')+' '+g.g+'–'+g.b+(g.tag?' '+g.tag:'')+'</b>',table=(head,rows)=>'<div class=scroll><table'+(head.startsWith('Rank|')?' class="leaderboard"':'')+'><thead><tr>'+head.split('|').map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>',metrics=items=>'<div class=metrics>'+items.map(([k,v,href])=>{
+ const content='<b>'+v+'</b><small>'+k+'</small>';
+ return '<div>'+(href?link(href,content):content)+'</div>';
+}).join('')+'</div>',sum=(a,k)=>a.reduce((n,x)=>n+x[k],0),rec=a=>{let w=a.filter(g=>g.g>g.b).length;let t=a.filter(g=>g.g===g.b).length;return w+'–'+(a.length-w-t)+(t?'–'+t:'')},stat=(i,a)=>{let r=a.map(g=>P[i][4][g.i]).filter(Boolean),g=sum(r,0),b=sum(r,1);return [r.length,g,b,g+b,sum(r,2)]},goal=(i,a)=>goalTotals(a.map(g=>g.z[i]).filter(Boolean)),goalTotals=r=>{let s=sum(r,0),t=sum(r,1),m=r.some(v=>v[2]==null)?null:sum(r,2);if(r.some(v=>v[0]>v[1]))return [r.length,m??'—',s,'—','—','—','—'];return [r.length,m??'—',s,t,t-s,t?(100*s/t).toFixed(1)+'%':'—',m?((t-s)*48/m).toFixed(2):'—']},pos={D:'Defense',M:'Midfield',A:'Attack',G:'Goalie'},fh='GP|G|A|PTS|GB',zh='GP|MIN|SV|Shots|GA|SV%|GAA',fields=(a,k=3)=>ids.filter(i=>stat(i,a)[0]).sort((i,j)=>stat(j,a)[k]-stat(i,a)[k]),schedule=a=>table('Opponent|Result|Date|Type|Venue|Details',a.map(g=>[box(g)+((g.diff||g.missing)?' *':''),score(g),g.d,g.t,g.v,link('game/'+g.i,'Box score ›')])),buttons=(arr,sel,fn)=>'<div class=tabs>'+arr.map((n,i)=>'<button class="'+(i===sel?'on':'')+'" onclick="'+fn+'('+i+')">'+n+'</button>').join('')+'</div>';
 let year,P,G,league,ids,filter=0,sort=1;
 function change(i){filter=i;render()}function order(i){sort=i+1;render()}
 const upcoming=window.varsity?.next.length||liveSeason?window.varsity.next:[
@@ -1050,7 +1059,8 @@ function programFigures(span){
  const wins=games.filter(g=>g.g>g.b).length,ties=games.filter(g=>g.g===g.b).length;
  const pct=games.length?((wins+ties/2)*100/games.length).toFixed(1)+'%':'—';
  const range=seasons.length===1?years[0]:seasons.at(-1)+'–'+years[0];
- return metrics([['Total Program Wins',wins],['Win Pct',pct],['Total Goals',sum(games,'g').toLocaleString('en-US')]])+
+ return metrics([['Total Program Wins',wins],['Win Pct',pct],['Total Goals',sum(games,'g').toLocaleString('en-US')],
+   ['State Championships',championshipYears.filter(y=>seasons.includes(y)).length,'history/championships']])+
    '<div class="programNote">'+range+' · '+games.length+' games · '+rec(games)+' overall</div>';
 }
 function setProgramRange(button,span){
