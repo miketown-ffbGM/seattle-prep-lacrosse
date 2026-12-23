@@ -73,6 +73,8 @@ header nav a:focus-visible{outline:2px solid white;outline-offset:-3px}
 @media(prefers-reduced-motion:reduce){header nav a::after{transition:none!important}}
 
 .tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:20px 0}
+.scheduleLinks{display:grid;justify-items:start;gap:10px}
+#metroStandings{scroll-margin-top:12px}
 .tools .tabs{margin:0}.tools button{font-family:inherit}
 .month{display:flex;align-items:center;gap:18px;text-transform:uppercase;font-size:15px;letter-spacing:2px;color:var(--sp)}
 .month:after{content:"";height:1px;background:#ddd;flex:1}
@@ -572,7 +574,7 @@ return heading+'<article class="match '+(away?'road':'host')+'"><div class=when>
 }
 function metroStandings(){
 const rows=window.varsity?.standings;
-return rows?.length?'<div class=row><h2>Metro Standings</h2>'+ext(src+'Standings.asp?LgID=51133','Region 3 · Metro PV ›')+'</div>'+table('Rank|Team|League|Win %',rows.map(r=>r[1]==='Seattle Prep'?r.map(v=>'<strong>'+v+'</strong>'):r)):''
+return rows?.length?'<div class=row id="metroStandings" tabindex="-1"><h2>Metro Standings</h2>'+ext(src+'Standings.asp?LgID=51133','Region 3 · Metro PV ›')+'</div>'+table('Rank|Team|League|Win %',rows.map(r=>r[1]==='Seattle Prep'?r.map(v=>'<strong>'+v+'</strong>'):r)):''
 }
 function spring(){
 document.body.classList.remove('landing');
@@ -580,7 +582,7 @@ const allGames=[...(liveSeason?.games||[]),...upcoming],away=allGames.filter(g=>
 q('aside h1').textContent='2027 Schedule';q('#sub').textContent='Boys varsity • '+allGames.length+' games • '+(allGames.length-away)+' home · '+away+' away';
 q('nav a[href="#2027/schedule"]').className='active';
 let games=allGames.filter(g=>[true,!g.o.startsWith('at '),g.o.startsWith('at '),g.t==='League',g.t==='Non-League'][filter]);
-q('#pageContent').innerHTML=selector('schedule')+'<div class=tools>'+buttons(['All games','Home','Away','League','Non-League'],filter,'change')+ext('https://secure.sportability.com/spx/leagues/vCalExport.asp?LgID=51133&Filter=345376','Add to calendar')+'</div>'+scheduleView(games,2027)+metroStandings()+'<footer>Source · '+ext(src+'schedule.asp?LgID=51133&Filter=345376','Sportability')+'</footer>'
+q('#pageContent').innerHTML=selector('schedule')+'<div class=tools>'+buttons(['All games','Home','Away','League','Non-League'],filter,'change')+'<div class="scheduleLinks">'+ext('https://secure.sportability.com/spx/leagues/vCalExport.asp?LgID=51133&Filter=345376','Add to calendar')+(window.varsity?.standings?.length?'<a href="#2027/schedule/standings" onclick="showStandings();return false">Metro Private Standings</a>':'')+'</div></div>'+scheduleView(games,2027)+metroStandings()+'<footer>Source · '+ext(src+'schedule.asp?LgID=51133&Filter=345376','Sportability')+'</footer>'
 }
 function teamBoards(seasons,games){
   const boards=[];
@@ -1249,5 +1251,10 @@ function markWideTables(){
 new MutationObserver(markWideTables).observe(document.querySelector('#pageContent'),{childList:true,subtree:true});
 window.addEventListener('resize',markWideTables);
 window.addEventListener('load',markWideTables);
-onhashchange=e=>{if(!e?.oldURL||e.oldURL.split('#')[1]?.replace(/\/table$/,'')!==location.hash.slice(1).replace(/\/table$/,''))filter=0;sort=3;render();if(location.hash.endsWith('/log')&&q('#log'))q('#log').scrollIntoView();else if(championshipTarget())championshipTarget().scrollIntoView();else if(location.hash.endsWith('/history/archive'))q('#varsityArchive')?.scrollIntoView();else scrollTo(0,0)};render();if(championshipTarget())championshipTarget().scrollIntoView();else if(location.hash.endsWith('/history/archive'))q('#varsityArchive')?.scrollIntoView()
+function showStandings(){
+ const target=q('#metroStandings');
+ target?.focus({preventScroll:true});
+ target?.scrollIntoView({block:'start'});
+}
+onhashchange=e=>{if(!e?.oldURL||e.oldURL.split('#')[1]?.replace(/\/table$/,'')!==location.hash.slice(1).replace(/\/table$/,''))filter=0;sort=3;render();if(location.hash.endsWith('/log')&&q('#log'))q('#log').scrollIntoView();else if(location.hash==='#2027/schedule/standings')showStandings();else if(championshipTarget())championshipTarget().scrollIntoView();else if(location.hash.endsWith('/history/archive'))q('#varsityArchive')?.scrollIntoView();else scrollTo(0,0)};render();if(location.hash==='#2027/schedule/standings')showStandings();else if(championshipTarget())championshipTarget().scrollIntoView();else if(location.hash.endsWith('/history/archive'))q('#varsityArchive')?.scrollIntoView()
 </script></html>
