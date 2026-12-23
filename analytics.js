@@ -47,6 +47,10 @@ function chartTarget(kind,i,label,shape){
  return '<g class="'+(selected?'highlight':'')+'" data-chart="'+kind+'" data-index="'+i+'" onclick="chartSelect(this,true)" onmouseenter="chartSelect(this,false)"><title>'+label+'</title>'+shape+'</g>';
 }
 function chartDetail(kind,i){
+ if(kind==='ranking'){
+  const s=chartData.seasons[i];
+  return jump(s.y,'schedule',s.y+' ›')+'<span>'+s.record+' · '+s.pct.toFixed(1)+'%'+(s.champ?' · State Champions':'')+'</span><strong>'+s.gf.toFixed(2)+' scored · '+s.ga.toFixed(2)+' allowed per game</strong>';
+ }
  if(kind==='player'){
   const p=chartData.players[i];
   return jump(p.y,'player/'+p.j,p.name+' ›')+'<span>'+p.position+' · '+(p.grad?'Class of '+p.grad:p.y)+'</span><strong>'+p.gp+' GP · '+p.wins+' wins · '+p.pct.toFixed(1)+'%</strong>';
@@ -62,10 +66,11 @@ function chartSelect(node,lock=true){
  chartData[kind+'Locked']=lock&&!(node.classList.contains('highlight')&&chartData[kind+'Locked']);
  q('#'+kind+'Plot .highlight')?.classList.remove('highlight');
  node.classList.add('highlight');
- if(kind==='player'){
+ if(kind==='player'||kind==='ranking'){
   const svg=node.ownerSVGElement;
   svg.querySelector('.picked')?.remove();
   const ring=node.querySelector('circle').cloneNode();
+  if(kind==='ranking')ring.setAttribute('r',Number(ring.getAttribute('r'))+4);
   ring.setAttribute('class','picked');
   ring.setAttribute('style','pointer-events:none;fill:none;stroke:#142139;stroke-width:2');
   svg.append(ring);
@@ -142,7 +147,7 @@ function analyticsPage(){
  ['Win Percentage','Scoring','Goal Differential'].map((label,i)=>'<button type="button" class="'+(i?'':'on')+'" aria-pressed="'+(!i)+'" onclick="setTrend('+i+')">'+label+'</button>').join('')+'</div>'+
  chartPicker('season',options)+'</div><div id="trendArea">'+trendPlot(0,seasons.length-1)+'</div>'+
  '<p>Scoring and goal differential are per game. Dashed lines bridge missing seasons. The rolling average uses five recorded seasons.</p></div>'+
- returningProduction(2027)+
+ returningProduction(2027)+seasonRankings(seasons,options)+
  '<p class="recordNote">Ties count as half a win. Program totals include all scored games, including exhibitions. Players receive credit only for games with a field or goalie entry.</p>';
 }
 
@@ -178,4 +183,30 @@ function productionRows(target,grad){
  }).join('');
  return '<p><b>'+group.length+' of '+all.length+' rostered players</b> · '+(grad?'Class of '+grad:'Graduating in '+target+' or later')+'</p>'+
  '<div class="productionRow productionHead" aria-hidden="true"><span>Stat</span><span>Share</span><span></span><span>Production</span><span>Group Leader</span></div>'+rows;
+}
+
+function seasonRankings(seasons,options){
+ const low=k=>Math.floor(Math.min(...seasons.map(s=>s[k])))-1;
+ const high=k=>Math.ceil(Math.max(...seasons.map(s=>s[k])))+1;
+ const left=low('gf'),right=high('gf'),top=low('ga'),bottom=high('ga');
+ const x=v=>100*(v-left)/(right-left)+'%',y=v=>100*(v-top)/(bottom-top)+'%';
+ let grid='';
+ for(let v=left;v<=right;v++)
+  grid+='<line x1="'+x(v)+'" x2="'+x(v)+'" y2="100%" stroke="#dae2ee"/><text x="'+x(v)+'" y="100%" dy="18" text-anchor="middle">'+v+'</text>';
+ for(let v=top;v<=bottom;v++)
+  grid+='<line y1="'+y(v)+'" y2="'+y(v)+'" x2="100%" stroke="#dae2ee"/><text x="-10" y="'+y(v)+'" dy="4" text-anchor="end">'+v+'</text>';
+ const dots=seasons.map((s,i)=>{
+  const r=Math.max(2,17*Math.sqrt(s.pct/100));
+  const pos=' cx="'+x(s.gf)+'" cy="'+y(s.ga)+'"';
+  const label=s.y+' · '+s.record+' · '+s.pct.toFixed(1)+'% · '+s.gf.toFixed(2)+' scored · '+s.ga.toFixed(2)+' allowed'+(s.champ?' · State Champions':'');
+  return chartTarget('ranking',i,label,'<circle'+pos+' r="'+r+'" style="fill:#003595;fill-opacity:.68;stroke:'+(s.champ?'#e9ad22;stroke-width:3':'#003595;stroke-width:1')+'"/>');
+ }).join('');
+ const last=seasons.length-1,s=seasons[last];
+ return '<h2>Historical Season Rankings</h2><div class="chartCard"><div class="chartHead"><h3>Offense vs. Defense</h3>'+chartPicker('ranking',options)+'</div>'+
+ '<div class="chartLegend"><span><i style="background:#003595"></i>Bubble area shows winning percentage</span><span><i style="background:#003595;outline:2px solid #e9ad22"></i>State champions</span></div>'+
+ '<p>Teams in the upper right scored more and allowed fewer goals. Select a bubble or choose a season to see its record.</p>'+
+ '<div class="chartPlot" id="rankingPlot" style="margin:22px 0 28px"><div class="axisCaption" style="margin-bottom:14px">↑ Goals allowed per game (fewer is better)</div>'+
+ '<svg width="100%" height="420" role="img" aria-label="Season scoring and defense. Choose a year above for exact figures.">'+grid+dots+
+ '<circle class="picked" cx="'+x(s.gf)+'" cy="'+y(s.ga)+'" r="'+(4+Math.max(2,17*Math.sqrt(s.pct/100)))+'" fill="none" stroke="#142139" stroke-width="2" pointer-events="none"/></svg></div>'+
+ '<div class="axisCaption" style="text-align:center">Goals scored per game →</div><div class="chartDetail" id="rankingDetail">'+chartDetail('ranking',last)+'</div></div>';
 }
