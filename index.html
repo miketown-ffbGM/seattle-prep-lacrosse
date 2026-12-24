@@ -1241,7 +1241,7 @@ let i=+id,g=G[i],p=P[i],nav={home:'Overview',roster:'Roster',schedule:'Schedule 
 syncProfileUrl(page==='player'?p:null);
 q('nav').innerHTML='<a href="#'+years[0]+'/home"><img width="113" height="204" alt="" src="'+prepMark+'">Seattle Prep Lacrosse</a>'+Object.entries(nav).slice(1,-1).map(([k,v])=>(k==='schedule'||k==='roster')?jump(2027,k,v):link(k,v)).join('')+'<button type="button" id="moreButton" aria-controls="moreLinks" aria-expanded="false" class="'+(['history','honors','analytics','walax'].includes(page)?'selected':'')+'">More +</button>';
 q('#moreLinks').hidden=true;
-q('#moreLinks').innerHTML=link('history','History')+link('analytics','Analytics')+link('walax','WALAX Coaches Poll')+link('honors/all-american','All-Americans')+link('history/championships','Championship History')+link('history/seasons','Season Archive')+link('history/player-search','Player Search')+link('history/sources','Sources')+`<a href="https://www.seaprep.org/support-prep/give" target="_blank" rel="noopener">Donate</a>`;
+q('#moreLinks').innerHTML=link('history','History')+link('analytics','Analytics')+link('walax','Prep in the Polls')+link('honors/all-american','All-Americans')+link('history/championships','Championship History')+link('history/seasons','Season Archive')+link('history/player-search','Player Search')+link('history/sources','Sources')+`<a href="https://www.seaprep.org/support-prep/give" target="_blank" rel="noopener">Donate</a>`;
 if(ex)legend='<p>All games includes exhibitions. Ties appear after wins and losses.</p>'+legend;
 const coverage=list=>{let n=list.filter(x=>x.missing).length;return n?'<p>Seattle Prep player statistics are available for '+(list.length-n)+' of '+list.length+' games. Team scores include every result.</p>':''};
 if(+yy===2027&&page==='schedule')return spring();
@@ -1275,7 +1275,7 @@ else if(page==='coaches'){title='Coaching Staff';sub='2027 season • Seattle, W
 
 else if(page==='beyond-prep'){q('section small').textContent='Seattle Prep / Boys varsity';sub='Seattle Prep Panthers in College Lacrosse';html=collegePage(id)}
 else if(page==='analytics'){title='Analytics';sub=years.at(-1)+'–'+years[0]+' • Varsity Lacrosse';html=analyticsPage()+pollChart()}
-else if(page==='walax'){title='WALAX Coaches Poll';sub='Seattle Prep • 2023–2026';html=pollPage()}
+else if(page==='walax'){title='Prep in the Polls';sub='Seattle Prep • 2023–2026';html=pollPage()}
 else if(page==='history'&&id==='championships'){
  q('section small').textContent='Seattle Prep / Boys varsity';title='Championship History';sub='Five State Championships';
  html='<div class="championshipBack">'+link('history','‹ History')+'</div>'+championshipNav()+championshipYears.map(championshipCard).join('')
