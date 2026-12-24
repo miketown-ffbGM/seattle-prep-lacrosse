@@ -26,7 +26,7 @@ function pollChart(showLink=true){
  const active=showLink?null:walaxSeasons[0][0];
  const controls=walaxSeasons.map(([y,color])=>
   `<label style="color:${color}"><input type="checkbox" checked style="accent-color:${color}" onchange="filterPoll(this)"> ${y}</label>`).join('');
- return `<h2>Seattle Prep Historical Poll Rankings</h2><div class="chartCard pollCard">
+ return `<h2>Poll Trendlines</h2><div class="chartCard pollCard">
  <div class="chartHead"><h3>Prep Panthers Ranking</h3>${showLink?'<div class="chartLegend">'+controls+'</div>':''}</div>
  <div class="pollPlot">${pollPlot(walaxSeasons,active)}</div>
  <div class="chartDetail" aria-live="polite">Select a point to see the poll date and ranking.</div>
@@ -36,10 +36,19 @@ function pollChart(showLink=true){
 function pollPlot(seasons,active=null){
  const highlighted=year=>!active||year===active;
  const ordered=[...seasons].sort(([a],[b])=>Number(highlighted(a))-Number(highlighted(b)));
- const x=d=>52+([0,31,61,92][Math.floor(d/100)-3]+d%100-1)*7;
+ const x=d=>52+([0,31,61,92][Math.floor(d/100)-3]+d%100-1)*6.35;
  const y=r=>30+((r==='T1'?1:r)-1)*55;
- const grid=[1,2,3,4,5].map(r=>`<text x="8" y="${y(r)+5}">#${r}</text><path d="M45 ${y(r)}H748" stroke="#d9e0eb"/>`).join('');
+ const grid=[1,2,3,4,5].map(r=>`<text x="8" y="${y(r)+5}">#${r}</text><path d="M45 ${y(r)}H666" stroke="#d9e0eb"/>`).join('');
  const dates=[301,315,401,415,501,515,601].map(d=>`<text text-anchor="middle" x="${x(d)}" y="284">${pollDate(d)}</text>`).join('');
+ // Fan out labels when multiple seasons finish at the same rank.
+ const labels=seasons.map(([year,color,rows])=>{
+  const [date,rank]=rows.at(-1);
+  const peers=seasons.filter(([, ,results])=>y(results.at(-1)[1])===y(rank));
+  const offset=(peers.findIndex(([yr])=>yr===year)-(peers.length-1)/2)*28;
+  const endY=y(rank)+offset;
+  return `<path d="M${x(date)+12} ${y(rank)} L672 ${endY} H686" fill="none" stroke="${color}" stroke-width="2" opacity="${highlighted(year)?1:0.45}"/>
+   <text x="693" y="${endY+6}" fill="${color}" font-size="19" font-weight="${active===year?900:700}">${year}</text>`;
+ }).join('');
  const lines=ordered.map(([year,color,rows])=>`<polyline opacity="${highlighted(year)?1:0.22}" fill="none" stroke="${color}" stroke-width="${year===active?4.5:3}" stroke-dasharray="${year===active?'none':['none','9 4','3 3','12 3 3 3'][2026-year]}" points="${rows.map(([d,r])=>x(d)+','+y(r)).join(' ')}"/>`).join('');
  const points=new Map();
  for(const [year,color,rows] of ordered)rows.forEach(([d,r],i)=>{
@@ -54,7 +63,7 @@ function pollPlot(seasons,active=null){
    <circle r="10" fill="transparent" stroke="${group.some(p=>p.final)?'#d6a223':'none'}" stroke-width="3"/>
    ${(focus?[focus]:group).map((p,i)=>`<circle r="${focus?7:6+(group.length-1-i)*2-i*2}" fill="${p.color}" stroke="white" stroke-width="1.5"/>`).join('')}</g>`;
  }).join('');
- return `<svg viewBox="0 0 770 300" aria-label="Seattle Prep coaches poll rankings from March to June">${grid+dates+lines+dots}</svg>`;
+ return `<svg viewBox="0 0 770 300" aria-label="Seattle Prep coaches poll rankings from March to June">${grid+dates+lines+labels+dots}</svg>`;
 }
 function showPoll(point){
  point.closest('.pollCard').querySelector('.chartDetail').textContent=point.getAttribute('aria-label');
