@@ -1275,7 +1275,7 @@ else if(page==='coaches'){title='Coaching Staff';sub='2027 season • Seattle, W
 
 else if(page==='beyond-prep'){q('section small').textContent='Seattle Prep / Boys varsity';sub='Seattle Prep Panthers in College Lacrosse';html=collegePage(id)}
 else if(page==='analytics'){title='Analytics';sub=years.at(-1)+'–'+years[0]+' • Varsity Lacrosse';html=analyticsPage()+pollChart()}
-else if(page==='walax'){title='Prep in the Polls';sub='Seattle Prep • 2023–2026';html=pollPage()}
+else if(page==='walax'){title='Prep in the Polls';sub='WALAX Coaches Poll • 2023–2026';html=pollPage()}
 else if(page==='history'&&id==='championships'){
  q('section small').textContent='Seattle Prep / Boys varsity';title='Championship History';sub='Five State Championships';
  html='<div class="championshipBack">'+link('history','‹ History')+'</div>'+championshipNav()+championshipYears.map(championshipCard).join('')
