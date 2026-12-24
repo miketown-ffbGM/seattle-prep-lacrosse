@@ -892,7 +892,7 @@ function buildRecords(grade=-1,post=false){
   return {assistTotal:sum(games,"assists"),groups:groups.concat(teamBoards(seasons.filter(r=>r.gp),games)),players:[...players.values()]};
 }
 function opponentHistory(){
-  const aliases={'Claremont':'Claremont (BC)','Claremont BC':'Claremont (BC)','Jesuit OR':'Jesuit (OR)','Portland Jesuit':'Jesuit (OR)','Kennedy':'Kennedy Catholic',"O'Dea":'O’Dea',Roughriders:'Roosevelt','Maple Valley':'Tahoma'};
+  const aliases={'Claremont':'Claremont (BC)','Claremont BC':'Claremont (BC)','Jesuit OR':'Jesuit (OR)','Portland Jesuit':'Jesuit (OR)','Kennedy':'Kennedy Catholic',"O'Dea":'O’Dea',Roughriders:'Roosevelt','Maple Valley':'Tahoma',Shoreline:'Shorecrest'};
   const series=new Map();
   for(const y of years)for(const g of db[y][1]){
     const raw=g.o.replace(/^at /,''),name=aliases[raw]||raw;
@@ -1029,7 +1029,7 @@ function milestonesView(players){
 }
 function recordView(id){
   if(id==='team-streaks')id='team-all-time';
-  const seriesId=['vs-maple-valley','vs-maple-valley-b'].includes(id)?'vs-tahoma':id==='vs-bainbridge-b'?'vs-bainbridge':id==='vs-eastside'?'vs-woodinville':id==='vs-eastside-ravens'?'vs-juanita':id;
+  const seriesId=['vs-maple-valley','vs-maple-valley-b'].includes(id)?'vs-tahoma':id==='vs-bainbridge-b'?'vs-bainbridge':id==='vs-eastside'?'vs-woodinville':id==='vs-eastside-ravens'?'vs-juanita':id==='vs-shoreline'?'vs-shorecrest':id;
   const venue=venues.list.find(s=>s.slug===(venueRedirects[id]||id));
   const opponent=seriesList.find(s=>s.slug===seriesId);
   const post=id==='postseason',detail=location.hash.split('/')[3];
