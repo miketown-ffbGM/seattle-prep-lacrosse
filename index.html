@@ -563,10 +563,10 @@ function kickoffMinutes(time){
 upcoming.sort((a,b)=>Date.parse(a.d+' 2027')-Date.parse(b.d+' 2027')||kickoffMinutes(a.time)-kickoffMinutes(b.time));
 // Normalize display names while preserving Sportability's original feed.
 const schoolDefaults={
- 'Arizona':{'at Chaparral':'Chaparral HS (AZ)','at Desert Vista':'Desert Vista HS (AZ)','at Saguaro':'Saguaro HS (AZ)'},
- 'Texas':{'at Westlake TX':'Westlake HS (TX)','at Lake Travis TX':'Lake Travis HS (TX)','at Dallas Jesuit (TX)':'Jesuit Dallas (TX)','at Dallas Episcopal (TX)':'Episcopal School of Dallas (TX)'},
- 'Oregon':{'at Jesuit (OR)':'Jesuit HS (OR)'},
- 'Northern California':{'at Stevenson (CA)':'Stevenson School (CA)','at Bellarmine Prep (CA)':'Bellarmine College Prep (CA)','at Sacred Heart Prep (CA)':'Sacred Heart Prep (CA)'}
+ 'Arizona':{'at Chaparral':'Chaparral HS','at Desert Vista':'Desert Vista HS','at Saguaro':'Saguaro HS'},
+ 'Texas':{'at Westlake TX':'Westlake HS','at Lake Travis TX':'Lake Travis HS','at Dallas Jesuit (TX)':'Dallas Jesuit','at Dallas Episcopal (TX)':'Episcopal School of Dallas'},
+ 'Oregon':{'at Jesuit (OR)':'Jesuit HS'},
+ 'Northern California':{'at Stevenson (CA)':'Stevenson HS','at Bellarmine Prep (CA)':'Bellarmine Prep','at Sacred Heart Prep (CA)':'Sacred Heart Prep'}
 };
 const venueAliases={'Genesse Park':'Genesee Park','Eastlake Comm Field':'Eastlake Community Field','Pt Angeles':'Port Angeles','Vancouver BC':'Vancouver, BC','Mercer Island JV field':'Mercer Island JV Field'};
 for(const g of [...years.flatMap(y=>db[y][1]),...upcoming]){
@@ -888,14 +888,26 @@ function opponentHistory(){
   }).sort((a,b)=>a.name.localeCompare(b.name));
 }
 const seriesList=opponentHistory();
-const venueGroups={'Magnuson Park North':'Magnuson Park','Mercer Stadium':'Mercer Island HS','Mercer Island JV Field':'Mercer Island HS','Bainbridge MS':'Woodward Middle School','Vashon HS Stadium':'Vashon Island HS'};
+const venueGroups={
+ 'Chaparral HS (AZ)':'Chaparral HS',
+ 'Desert Vista HS (AZ)':'Desert Vista HS',
+ 'Saguaro HS (AZ)':'Saguaro HS',
+ 'Westlake HS (TX)':'Westlake HS',
+ 'Lake Travis HS (TX)':'Lake Travis HS',
+ 'Jesuit Dallas (TX)':'Dallas Jesuit',
+ 'Episcopal School of Dallas (TX)':'Episcopal School of Dallas',
+ 'Jesuit HS (OR)':'Jesuit HS',
+ 'Stevenson School (CA)':'Stevenson HS',
+ 'Bellarmine College Prep (CA)':'Bellarmine Prep (CA)',
+ 'Sacred Heart Prep (CA)':'Sacred Heart Prep',
+'Magnuson Park North':'Magnuson Park','Mercer Stadium':'Mercer Island HS','Mercer Island JV Field':'Mercer Island HS','Bainbridge MS':'Woodward Middle School','Vashon HS Stadium':'Vashon Island HS'};
 const venueSlug=name=>'venue-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
 const venueRedirects=Object.fromEntries(Object.entries(venueGroups).map(([from,to])=>[venueSlug(from),venueSlug(to)]));
 function venueHistory(){
  const broad=new Set(['Arizona','Northern California','Oregon','Texas','Vancouver, BC','Vancouver BC','TBD','Port Angeles','Maple Valley']);
  const groups=new Map(),unknown=[];
  for(const y of years)for(const g of db[y][1]){
-  const name=(y===2027&&g.v==='Northern California'&&campusMaps2027[g.o]?.[0])||venueGroups[g.v]||g.v;
+  const name=g.v==='Bellarmine Prep'&&g.listedLocation==='Northern California'?'Bellarmine Prep (CA)':(y===2027&&g.v==='Northern California'&&campusMaps2027[g.o]?.[0])||venueGroups[g.v]||g.v;
   if(broad.has(name)){unknown.push({...g,y});continue}
   if(!groups.has(name))groups.set(name,[]);
   groups.get(name).push({...g,y});
@@ -933,10 +945,10 @@ function recordDashboard(list,isVenue){
 }
 function venueRecords(item){
  const gameLink=(g,label)=>jump(g.y,'game/'+g.i,label);
- const rows=games=>games.map(g=>[gameLink(g,g.d+', '+g.y),g.o,score(g),g.t,g.listedLocation||g.v,gameLink(g,'Box score ›')]);
+ const rows=games=>games.map(g=>[gameLink(g,g.d+', '+g.y),g.o,score(g),g.t,g.v,gameLink(g,'Box score ›')]);
  if(item){
   const a=item.games;
-  return '<div class="recordBack">'+link('records/team-venues','‹ Venue Record')+'</div><h2>'+item.name+'</h2><div class="seasonTotals seriesTotals">'+metrics([['Record',rec(a)],['Games',a.length],['Goals For',sum(a,'g')],['Against',sum(a,'b')]])+'</div>'+(a.some(g=>g.listedLocation)?'<p class="recordNote">The opponent’s school is the assumed venue for games listed only by region.</p>':'')+'<h2>Game History</h2>'+table('Date|Opponent|Result|Type|Listed Venue|Details',rows(a));
+  return '<div class="recordBack">'+link('records/team-venues','‹ Venue Record')+'</div><h2>'+item.name+'</h2><div class="seasonTotals seriesTotals">'+metrics([['Record',rec(a)],['Games',a.length],['Goals For',sum(a,'g')],['Against',sum(a,'b')]])+'</div>'+(a.some(g=>g.listedLocation)?'<p class="recordNote">The opponent’s school is the assumed venue for games listed only by region.</p>':'')+'<h2>Game History</h2>'+table('Date|Opponent|Result|Type|Venue|Details',rows(a));
  }
  const {list,unknown}=venues;
  return '<div class="row"><h2>Venue Record</h2><input type="search" placeholder="Find a venue or opponent" aria-label="Find a venue or opponent" oninput="searchSeries(this.value,venues.list)"></div>'+
