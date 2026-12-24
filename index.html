@@ -971,9 +971,9 @@ function venueRecords(item){
  const {list,unknown}=venues;
  return '<h2>Venue Record</h2>'+
  recordDashboard(list,true)+
- '<p class="recordNote">Includes exhibitions and forfeits. Best winning percentage requires 10 games. † Presumed historical venues for five exhibitions in British Columbia in 2002 and 2008. The original schedules did not identify the fields.</p>'+
  '<div class="seriesBook venueBook">'+list.map(({name,games,slug})=>'<div class="recordTile"><table><caption>'+link('records/'+slug,name+' ('+rec(games)+')'+(games.some(g=>g.presumedLocation)?' †':''))+'</caption><tbody>'+games.map(g=>'<tr><td>'+g.d+', '+g.y+'</td><td>'+g.o+'</td><td>'+gameLink(g,score(g))+'</td></tr>').join('')+'</tbody></table></div>').join('')+'</div>'+
- (unknown.length?'<details class="venueUnknown"><summary>Other Listed Locations ('+unknown.length+' games)</summary><p>These games count toward team totals. The schedule lists only a general location or TBD.</p>'+table('Date|Opponent|Result|Type|Listed Location|Details',rows(unknown))+'</details>':'')
+ (unknown.length?'<details class="venueUnknown"><summary>Other Listed Locations ('+unknown.length+' games)</summary><p>These games count toward team totals. The schedule lists only a general location or TBD.</p>'+table('Date|Opponent|Result|Type|Listed Location|Details',rows(unknown))+'</details>':'')+
+ '<p class="recordNote">Includes exhibitions and forfeits. Best winning percentage requires 10 games. † Presumed historical venues for five exhibitions in British Columbia in 2002 and 2008. The original schedules did not identify the fields.</p>'
 }
 function seriesBook(){
 
