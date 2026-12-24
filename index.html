@@ -1200,9 +1200,10 @@ if(+yy===2027&&page==='schedule')return spring();
 if(!liveSeason&&+yy===2027&&page==='roster'){
 document.body.classList.remove('landing');
 q('aside h1').textContent='2027 Roster';
-q('#sub').textContent='Boys varsity • Seattle, Washington';
+q('#sub').textContent='Boys varsity • Projected roster';
+q('#sub').classList.remove('resultHeader');
 q('nav a[href="#2027/roster"]').className='active';
-q('#pageContent').innerHTML=selector('roster')+'<div class=card><h2>2027 Varsity Roster</h2><p>Sportability has not published the 2027 roster yet.</p><div class=row>'+jump(2026,'roster','View 2026 roster ›')+ext(src+'Rosters.asp?LgID=51133&Filter=345376','Sportability')+'</div></div>';
+q('#pageContent').innerHTML=selector('roster')+'<input placeholder="Search name, position or number" aria-label="Search roster" oninput="search(this.value)"><h2>Projected Returners · '+returningRosterIds().length+' Players</h2><p>Players from the 2026 varsity roster who are eligible by class year. Classes reflect spring 2027. Numbers, positions and player profiles are from 2026. The final roster may change.</p><div id="rosterTable">'+rosterTable(0,1)+'</div>';
 return
 }
 if(page==='honors'&&id==='all'){
@@ -1270,7 +1271,12 @@ function portrait(uid,thumb=false){
  const [width,x,y]=crop;
  return frame+'<img alt="" '+(thumb?'loading="lazy" ':'')+'src="players/'+uid+'.webp" style="width:'+width+'%;transform:translate(-'+x+'%,-'+y+'%)"></span>';
 }
+function returningRosterIds(){
+  return ids.filter(i=>P[i][3]>=2027&&P[i][3]<=2030);
+}
 function rosterTable(column,direction){
+  const projected=!liveSeason&&location.hash.split('/').slice(0,2).join('/')==='#2027/roster';
+  const classYear=projected?2027:year;
   const compact=(full,short)=>'<span class="longLabel">'+full+'</span><span class="shortLabel" aria-label="'+full+'">'+short+'</span>';
   const headers=['#','Name',compact('Position','Pos'),'Class',compact('Grad Year','Grad')];
   const head=headers.map((label,i)=>{
@@ -1280,7 +1286,7 @@ function rosterTable(column,direction){
   }).join('|');
   const last=name=>name.trim().split(/\s+/).at(-1);
   const nameOrder=(a,b)=>last(a).localeCompare(last(b))||a.localeCompare(b);
-  const order=ids.slice().sort((x,y)=>{
+  const order=(projected?returningRosterIds():ids.slice()).sort((x,y)=>{
     const a=P[x],b=P[y];
     if(column===1)return direction*nameOrder(a[1],b[1]);
     const k=column===4?3:0;
@@ -1288,7 +1294,7 @@ function rosterTable(column,direction){
     return Number(missing(a[k]))-Number(missing(b[k]))||direction*(+a[k]- +b[k])||nameOrder(a[1],b[1]);
   });
   const photos=P.some(p=>playerPhotos[p[5]]);
-  const rows=order.map(j=>[P[j][0],photos?link('player/'+j,portrait(P[j][5],true)+P[j][1]):player(j),compact(pos[P[j][2]]||P[j][2],P[j][2]),compact(['Senior','Junior','Sophomore','Freshman'][P[j][3]-year]||'—',['Sr','Jr','So','Fr'][P[j][3]-year]||'—'),P[j][3]||'—']);
+  const rows=order.map(j=>[P[j][0],photos?link('player/'+j,portrait(P[j][5],true)+P[j][1]):player(j),compact(pos[P[j][2]]||P[j][2],P[j][2]),compact(['Senior','Junior','Sophomore','Freshman'][P[j][3]-classYear]||'—',['Sr','Jr','So','Fr'][P[j][3]-classYear]||'—'),P[j][3]||'—']);
   let i=0;
   return table(head,rows).replace(/<th>/g,()=>i++===column?'<th aria-sort="'+(direction===1?'ascending':'descending')+'">':'<th>');
 }
