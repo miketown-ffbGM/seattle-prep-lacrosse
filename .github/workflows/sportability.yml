@@ -1,10 +1,7 @@
 name: Sportability
 on:
-  push:
-    paths: ['.github/workflows/sportability.yml', 'sync.py']
+  # Automatic imports paused. Manual dispatch still contacts Sportability.
   workflow_dispatch:
-  schedule:
-    - cron: '17 * * * *'
 permissions:
   contents: write
   pages: write
