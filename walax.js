@@ -23,42 +23,56 @@ function pollDate(d){
 }
 function pollRank(r){return r==='T1'?'T-1':'#'+r}
 function pollChart(showLink=true){
+ const active=showLink?null:walaxSeasons[0][0];
  const controls=walaxSeasons.map(([y,color])=>
-  `<label style="color:${color}"><input type="checkbox" checked style="accent-color:${color}" onchange="filterPoll(this)"> ${y}</label>`).join('');
+  `<label style="color:${color}"><input type="checkbox" checked ${y===active?'disabled':''} style="accent-color:${color}" onchange="filterPoll(this)"> ${y}</label>`).join('');
  return `<h2>WALAX Coaches Poll History</h2><div class="chartCard pollCard">
- <div class="chartHead"><h3>Seattle Prep statewide ranking</h3><div class="chartLegend">${controls}</div></div>
- <div class="pollPlot">${pollPlot(walaxSeasons)}</div>
+ <div class="chartHead"><h3>Prep Panthers Ranking</h3><div class="chartLegend">${controls}</div></div>
+ <div class="pollPlot">${pollPlot(walaxSeasons,active)}</div>
  <div class="chartDetail" aria-live="polite">Select a point to see the poll date and ranking.</div>
  <p>Gold rings mark final polls. T-1 means tied for first. Lines connect verified polls only. Dates use the Instagram post date when the graphic has no calendar date.</p>
  ${showLink?link('walax','View poll table and sources →'):''}</div>`;
 }
-function pollPlot(seasons){
+function pollPlot(seasons,active=null){
+ const highlighted=year=>!active||year===active;
+ const ordered=[...seasons].sort(([a],[b])=>Number(highlighted(a))-Number(highlighted(b)));
  const x=d=>52+([0,31,61,92][Math.floor(d/100)-3]+d%100-1)*7;
  const y=r=>30+((r==='T1'?1:r)-1)*55;
  const grid=[1,2,3,4,5].map(r=>`<text x="8" y="${y(r)+5}">#${r}</text><path d="M45 ${y(r)}H748" stroke="#d9e0eb"/>`).join('');
  const dates=[301,315,401,415,501,515,601].map(d=>`<text text-anchor="middle" x="${x(d)}" y="284">${pollDate(d)}</text>`).join('');
- const lines=seasons.map(([year,color,rows])=>`<polyline fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="${['none','9 4','3 3','12 3 3 3'][2026-year]}" points="${rows.map(([d,r])=>x(d)+','+y(r)).join(' ')}"/>`).join('');
+ const lines=ordered.map(([year,color,rows])=>`<polyline opacity="${highlighted(year)?1:0.22}" fill="none" stroke="${color}" stroke-width="${year===active?4.5:3}" stroke-dasharray="${year===active?'none':['none','9 4','3 3','12 3 3 3'][2026-year]}" points="${rows.map(([d,r])=>x(d)+','+y(r)).join(' ')}"/>`).join('');
  const points=new Map();
- for(const [year,color,rows] of seasons)rows.forEach(([d,r],i)=>{
+ for(const [year,color,rows] of ordered)rows.forEach(([d,r],i)=>{
   const key=x(d)+','+y(r);
   if(!points.has(key))points.set(key,[]);
-  points.get(key).push({color,final:i===rows.length-1,label:pollDate(d)+', '+year+' · '+pollRank(r)+(i===rows.length-1?' (final)':'')});
+  points.get(key).push({year,color,final:i===rows.length-1,label:pollDate(d)+', '+year+' · '+pollRank(r)+(i===rows.length-1?' (final)':'')});
  });
  const dots=[...points].map(([pos,group])=>{
   const label=group.map(p=>p.label).join(' / ');
-  return `<g transform="translate(${pos})" tabindex="0" role="button" aria-label="${label}" onfocus="showPoll(this)" onmouseenter="showPoll(this)" onclick="showPoll(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showPoll(this)}">
+  const focus=group.find(p=>p.year===active);
+  return `<g opacity="${!active||focus?1:0.25}" transform="translate(${pos})" tabindex="0" role="button" aria-label="${label}" onfocus="showPoll(this)" onmouseenter="showPoll(this)" onclick="showPoll(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showPoll(this)}">
    <circle r="10" fill="transparent" stroke="${group.some(p=>p.final)?'#d6a223':'none'}" stroke-width="3"/>
-   ${group.map((p,i)=>`<circle r="${6+(group.length-1-i)*2-i*2}" fill="${p.color}" stroke="white" stroke-width="1.5"/>`).join('')}</g>`;
+   ${(focus?[focus]:group).map((p,i)=>`<circle r="${focus?7:6+(group.length-1-i)*2-i*2}" fill="${p.color}" stroke="white" stroke-width="1.5"/>`).join('')}</g>`;
  }).join('');
  return `<svg viewBox="0 0 770 300" aria-label="Seattle Prep coaches poll rankings from March to June">${grid+dates+lines+dots}</svg>`;
 }
 function showPoll(point){
  point.closest('.pollCard').querySelector('.chartDetail').textContent=point.getAttribute('aria-label');
 }
+function selectPollYear(select){
+ const layout=select.closest('.walaxLayout');
+ layout.querySelector('#pollHistoryTable').innerHTML=pollHistory(Number(select.value));
+ filterPoll(layout.querySelector('.pollCard'));
+}
 function filterPoll(input){
  const card=input.closest('.pollCard'), boxes=card.querySelectorAll('input');
+ const active=Number(card.closest('.walaxLayout')?.querySelector('select').value)||null;
+ boxes.forEach((box,i)=>{
+  box.disabled=walaxSeasons[i][0]===active;
+  if(box.disabled)box.checked=true;
+ });
  if(![...boxes].some(b=>b.checked))input.checked=true;
- card.querySelector('.pollPlot').innerHTML=pollPlot(walaxSeasons.filter((s,i)=>boxes[i].checked));
+ card.querySelector('.pollPlot').innerHTML=pollPlot(walaxSeasons.filter((s,i)=>boxes[i].checked),active);
  card.querySelector('.chartDetail').textContent='Select a point to see the poll date and ranking.';
 }
 function pollHistory(year){
@@ -70,6 +84,6 @@ function pollPage(){
  const options=walaxSeasons.map(([year])=>'<option>'+year+'</option>').join('');
  return '<div class="walaxLayout"><div>'+pollChart(false)+'</div><div>'+
  `<div class="chartHead"><h2>Poll History</h2>
- <label>Season <select aria-label="Poll history season" onchange="document.getElementById('pollHistoryTable').innerHTML=pollHistory(Number(this.value))">${options}</select></label></div>
+ <label>Season <select aria-label="Poll history season" onchange="selectPollYear(this)">${options}</select></label></div>
  <div id="pollHistoryTable" aria-live="polite">${pollHistory(walaxSeasons[0][0])}</div></div></div>`;
 }
