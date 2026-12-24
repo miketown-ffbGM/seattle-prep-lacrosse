@@ -979,11 +979,11 @@ function seriesBook(){
 
   return '<h2>Head to Head</h2>'+
     recordDashboard(seriesList,false)+
-    '<p class="recordNote">Includes exhibitions and forfeits. Best winning percentage requires 10 games. No 2020 season on file. Home and away follow the schedule. Seattle Prep’s score is first.</p>'+
     '<div class="seriesBook">'+seriesList.map(({name,games,slug})=>
       '<div class="recordTile"><table><caption>'+link('records/'+slug,name+' ('+rec(games)+')')+'</caption><tbody>'+
       games.slice().reverse().map(g=>'<tr><td>'+g.d+', '+g.y+'</td><td>'+(g.o.startsWith('at ')?'Away':'Home')+'</td><td>'+jump(g.y,'game/'+g.i,score(g))+'</td></tr>').join('')+
-      '</tbody></table></div>').join('')+'</div>';
+      '</tbody></table></div>').join('')+'</div>'+
+    '<p class="recordNote">Includes exhibitions and forfeits. Best winning percentage requires 10 games. No 2020 season on file. Home and away follow the schedule. Seattle Prep’s score is first.</p>';
 }
 function seriesView(item){
   const gameLink=(g,label)=>jump(g.y,'game/'+g.i,label);
