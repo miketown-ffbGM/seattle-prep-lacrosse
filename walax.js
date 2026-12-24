@@ -27,7 +27,7 @@ function pollChart(showLink=true){
  const controls=walaxSeasons.map(([y,color])=>
   `<label style="color:${color}"><input type="checkbox" checked style="accent-color:${color}" onchange="filterPoll(this)"> ${y}</label>`).join('');
  return `<h2>Poll Trendlines</h2><div class="chartCard pollCard">
- <div class="chartHead"><h3>Prep Panthers Ranking</h3>${showLink?'<div class="chartLegend">'+controls+'</div>':''}</div>
+ ${showLink?'<div class="chartHead"><h3>Prep Panthers Ranking</h3><div class="chartLegend">'+controls+'</div></div>':''}
  <div class="pollPlot">${pollPlot(walaxSeasons,active)}</div>
  <div class="chartDetail" aria-live="polite">Select a point to see the poll date and ranking.</div>
  <p>Gold rings mark final polls. T-1 means tied for first. Lines connect verified polls only. Dates use the Instagram post date when the graphic has no calendar date.</p>
