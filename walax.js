@@ -61,8 +61,15 @@ function filterPoll(input){
  card.querySelector('.pollPlot').innerHTML=pollPlot(walaxSeasons.filter((s,i)=>boxes[i].checked));
  card.querySelector('.chartDetail').textContent='Select a point to see the poll date and ranking.';
 }
+function pollHistory(year){
+ const rows=walaxSeasons.find(([season])=>season===year)[2];
+ return table('Season|Poll date|Ranking|WALAX post',
+ rows.map(([date,rank,id,posted=date],i)=>[year,pollDate(date)+(i===rows.length-1?' · Final':''),'<b>'+pollRank(rank)+'</b>',ext('https://www.instagram.com/walax_org/p/'+id+'/',pollDate(posted))]).reverse());
+}
 function pollPage(){
+ const options=walaxSeasons.map(([year])=>'<option>'+year+'</option>').join('');
  return pollChart(false)+
- '<h2>Poll results</h2>'+table('Season|Poll date|Ranking|WALAX post',walaxSeasons.flatMap(([year,,rows])=>
- rows.map(([date,rank,id,posted=date],i)=>[year,pollDate(date)+(i===rows.length-1?' · Final':''),'<b>'+pollRank(rank)+'</b>',ext('https://www.instagram.com/walax_org/p/'+id+'/',pollDate(posted))]).reverse()));
+ `<div class="chartHead"><h2>Poll History</h2>
+ <label>Season <select aria-label="Poll history season" onchange="document.getElementById('pollHistoryTable').innerHTML=pollHistory(Number(this.value))">${options}</select></label></div>
+ <div id="pollHistoryTable" aria-live="polite">${pollHistory(walaxSeasons[0][0])}</div>`;
 }
