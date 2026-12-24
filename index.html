@@ -830,16 +830,23 @@ function buildRecords(grade=-1,post=false){
     if(key!=='gp'&&key!=='wins')add('game',key,label,performances);
   }
   if(post)return {groups,note:'<p class="recordNote">Player statistics are available for '+(playoffCount-missing)+' of '+playoffCount+' playoff games since 2002. '+(conflicts?'In '+conflicts+' games, individual goals differ from the final score. ':'')+'Rankings use reported player totals.</p>'};
-  const appearances=new Map(),firstGoals=[];
+  const progress=new Map(),goalMarks=[1,25,50,100].map(target=>({target,rows:[]}));
   for(const r of performances.filter(r=>r.g.tag!=='Forfeit').sort((a,b)=>a.y-b.y||Date.parse(a.g.d+', '+a.y)-Date.parse(b.g.d+', '+b.y)||a.g.i-b.g.i)){
     const key=db[r.y][0][r.j][5];
-    if(appearances.get(key)===null)continue;
-    const value=(appearances.get(key)||0)+1;
-    appearances.set(key,r.goals?null:value);
-    if(r.goals)firstGoals.push({...r,value});
+    const player=progress.get(key)||{games:0,goals:0};
+    player.games++;
+    const goals=player.goals+r.goals;
+    for(const {target,rows} of goalMarks){
+      if(player.goals<target&&goals>=target)rows.push({...r,value:player.games});
+    }
+    player.goals=goals;
+    progress.set(key,player);
   }
-  const fastest=rankRecords(firstGoals,true,firstGoals.length);
-  groups.push({type:'career',label:'Fastest to Score First Goal',slug:'career-first-goal',rows:fastest});
+  for(const {target,rows} of goalMarks){
+    const label=target===1?'Fastest to Score First Goal':'Fastest to '+target+' Goals';
+    const slug=target===1?'career-first-goal':'career-fastest-'+target+'-goals';
+    groups.push({type:'career',label,slug,target,rows:rankRecords(rows,true,rows.length)});
+  }
   groups.push(...streakRecords(db,eligible));
   return {assistTotal:sum(games,"assists"),groups:groups.concat(teamBoards(seasons.filter(r=>r.gp),games)),players:[...players.values()]};
 }
@@ -1001,9 +1008,9 @@ function recordView(id){
       return tabs+'<div class="recordBack">'+back+'</div><h2>'+label+'</h2>'+table('Rank|First game|Opponent|Last game|Opponent|Games',lines)+runNote+note+back;
     }
     const title=post?mode[1]+' · '+label:({career:'All-Time','single-season':'Single-Season',game:'Single-Game',season:'Single Season ·',team:'Single Game ·'})[type]+' '+label;
-    if(selected.slug==='career-first-goal'){
+    if(selected.target){
       const lines=rows.map(r=>[r.rank,mainLink(r),endpoint(r),r.g.o,'<b>'+r.value+'</b>']);
-      return tabs+'<div class="recordBack">'+back+'</div><h2>'+label+'</h2>'+table('Rank|Player|First goal|Opponent|Games',lines)+'<p class="recordNote">Counts recorded varsity appearances through the first reported goal. A debut goal counts as one game. Missing box scores can affect rankings.</p>'+back;
+      return tabs+'<div class="recordBack">'+back+'</div><h2>'+label+'</h2>'+table('Rank|Player|'+(selected.target===1?'First goal':'Date reached')+'|Opponent|Games',lines)+'<p class="recordNote">Counts recorded varsity appearances through the game in which the player '+(selected.target===1?'scored his first reported goal':'reached or passed '+selected.target+' career goals')+'. Missing box scores can affect rankings.</p>'+back;
     }
     if(selected.streak){
       const lines=rows.map(r=>[r.rank,mainLink(r),endpoint(r.start),endpoint(r.end,endLabel(r.end)),'<b>'+display(selected,r)+'</b>']);
@@ -1014,7 +1021,7 @@ function recordView(id){
     return tabs+'<div class="recordBack">'+back+'</div><h2>'+title+'</h2>'+table('Rank|'+head+'|'+label.replace(/^(Most|Fewest) /,''),body)+(post?back+note:note+back);
   }
   function tile(x){
-    if(x.slug==='career-first-goal')return '<div class="recordTile"><h3>'+x.label+'</h3>'+x.rows.slice(0,3).map(r=>'<div class="recordLine"><b>'+r.rank+'</b><div>'+mainLink(r)+'<div class="recordMeta">'+endpoint(r)+' · '+r.g.o+'</div></div><strong>'+r.value+(r.value===1?' game':' games')+'</strong></div>').join('')+link(listBase+x.slug,'View all '+x.rows.length+' ranked players ›')+'</div>';
+    if(x.target)return '<div class="recordTile"><h3>'+x.label+'</h3>'+x.rows.slice(0,3).map(r=>'<div class="recordLine"><b>'+r.rank+'</b><div>'+mainLink(r)+'<div class="recordMeta">'+endpoint(r)+' · '+r.g.o+'</div></div><strong>'+r.value+(r.value===1?' game':' games')+'</strong></div>').join('')+link(listBase+x.slug,'View all '+x.rows.length+' ranked players ›')+'</div>';
     if(x.type==='runs'){
       return '<div class="recordTile"><h3>'+x.label+'</h3>'+x.rows.slice(0,3).map(r=>'<div class="recordLine"><b>'+r.rank+'</b><div>'+endpoint(r.start)+' – '+runEnd(r)+'<div class="recordMeta">'+r.start.g.o+' → '+r.end.g.o+'</div></div><strong>'+r.value+'</strong></div>').join('')+link(listBase+x.slug+suffix,'View top '+x.rows.length+' ›')+'</div>';
     }
