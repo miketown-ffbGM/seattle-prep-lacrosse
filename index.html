@@ -1496,7 +1496,7 @@ function careerTargets(){return [
   ['gp','Games Played',[25,50,75]]
  ];
 }
-function playerHighlights(games,total){
+function playerHighlights(games,total,defensive){
  if(!games.length)return '';
  games.sort((a,b)=>a.when-b.when||a.g.i-b.g.i);
  const list=[],targets=careerTargets(),counts=targets.map(()=>0);
@@ -1525,13 +1525,19 @@ function playerHighlights(games,total){
  function tally(value,label){
   if(value>0)list.push('<b>'+value+'</b> career '+label+(value===1?'':'s'));
  }
+ function groundBalls(){
+  tally(total[5],'ground ball');
+  best(2,'ground balls');
+ }
  if(milestone)dated(milestone.h,milestone.text);
+ if(defensive)groundBalls();
  best(0,'goals');
  tally(total[2],'goal');
  tally(total[3],'assist');
  tally(shutouts,'goalie shutout');
  tally(counts[4],'goalie save');
  best(1,'assists');
+ if(!defensive)groundBalls();
  dated(games.find(h=>h.stats[0]>0),'First varsity goal');
  dated(games[0],'First varsity game');
  return '<aside><h2>Career Highlights</h2><ul class="careerHighlights">'+list.slice(0,4).map(v=>'<li>'+v+'</li>').join('')+'</ul></aside>';
@@ -1560,8 +1566,14 @@ function careerBox(title,values,saves=[]){
 }
 const summary=careerBox('Career Summary',total)+(postseason[0]?careerBox('Career Postseason Summary',postseason,playoffSaves):'');
 const extras=collegeProfile(uid)+metroProfile(uid);
-const panel=playerPhotos[uid]?'<div class="profileSummary'+(postseason[0]||extras?'':' solo')+'"><div>'+extras+summary+'</div>'+portrait(uid)+'</div>':extras+summary;
-const highlights=playerHighlights(appearances,total);
+let panel=extras+summary;
+if(playerPhotos[uid]){
+ const solo=!extras&&!postseason[0];
+ panel='<div class="profileSummary'+(solo?' solo':'')+'"><div>'+(extras||summary)+'</div>'+portrait(uid)+'</div>'+(extras?summary:'');
+}
+const position=rows.find(r=>r[3]&&r[3]!=='—')?.[3]||'';
+const defensive=position.split('/').some(p=>['D','Def','LSM','LPM'].includes(p));
+const highlights=playerHighlights(appearances,total,defensive);
 return panel+'<div class="careerDetails"><div><h2>Season Summaries</h2>'+(review.includes(uid.split('-')[0])?'<p><b>Provisional match.</b> Source names or class years differ or are incomplete. Check the entries below.</p>':'')+table('Season|#|Listed name|Pos|Grad|GP|W|G|A|PTS|GB',[...rows,['Total','','','','',...total]])+'</div>'+highlights+'</div>'+(keepers.length?'<h2>Goalie Seasons</h2>'+table('Year|'+zh,keepers):'')+'<p>Choose a year for its game log. Totals use available box scores only, including exhibitions.</p>'
 }
 
