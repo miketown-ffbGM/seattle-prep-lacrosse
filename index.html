@@ -514,7 +514,7 @@ aside.staffHeading #sub{margin-top:10px}
 .rivalry{--blue:#003595;--muted:#50627b;--line:#dee5ef;--rival:#484953;margin:22px 0;color:#14294a}.rivalry .row,.rivalry .legend,.rivalry .form{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.rivalry .row{justify-content:space-between;margin:0}.rivalry .form{flex-wrap:nowrap}.rivalry h3{font-size:17px;margin:0}.rivalry small{font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:bold}.rivalry button{background:white;color:#003595;border:1px solid #bbcbe1;border-radius:5px;font-weight:bold;cursor:pointer}.rivalry .panel{border:1px solid var(--line);border-radius:10px;background:white}.rivalry .legend b{display:flex;align-items:center;gap:6px}.rivalry .legend img{width:30px;height:30px;object-fit:contain}.rivalry .legend b:first-child img{background:#003595;padding:3px;border-radius:4px}.rivalry .split{display:grid;grid-template-columns:1.85fr 1fr;gap:16px}.rivalry .panel{padding:20px;min-width:0}.rivalry .legend{font-size:13px;margin-top:16px}.rivalry .legend b:before{content:"";display:inline-block;width:16px;border-top:3px solid var(--blue);margin:0 6px 3px 0}.rivalry .legend b+b:before{border-color:var(--rival);border-top-style:dashed}.rivalry .plot{overflow-x:auto}.rivalry svg{display:block;min-width:470px;width:100%}.rivalry svg text{font:12px Arial;fill:#53657d}.rivalry svg g{cursor:pointer}.rivalry g:focus{outline:none}.rivalry g:hover rect,.rivalry g:focus rect{fill:#00359510}.rivalry #detail{background:#edf3ff;color:#163b79;padding:12px;border-radius:6px;font-size:14px;line-height:1.5}.rivalry a{color:var(--blue);font-weight:bold;text-decoration:none}.rivalry a:hover{text-decoration:underline}.rivalry .form{gap:5px;margin:16px 0 5px}.rivalry .form a{background:#e7edf5;color:#42536e;border-radius:4px;flex:1;text-align:center;padding:8px 0;font-size:13px}.rivalry .form .W{background:var(--blue);color:white}.rivalry .form .T{background:#f9e5b8}.rivalry .line{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:11px 0;color:var(--muted);font-size:14px}.rivalry .line b{font-size:16px;color:#122d51}.rivalry .line:last-child{border:none;padding-bottom:0}.rivalry .high{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}.rivalry .high b{display:block;color:var(--blue);font-size:25px;margin:8px 0}.rivalry .high span,.rivalry p{color:var(--muted);font-size:13px;line-height:1.5}.rivalry p{margin-top:12px}.rivalry button{font-size:12px;padding:7px 10px}.rivalry button[aria-pressed=true]{background:var(--blue);color:white}.rivalry button:disabled{opacity:.45;cursor:default}@media(max-width:850px){.rivalry .split{grid-template-columns:1fr}.rivalry .panel{padding:14px}}@media(max-width:600px){.rivalry .high{grid-template-columns:1fr;gap:8px}}
 .careerDetails{display:grid;grid-template-columns:minmax(0,1fr) clamp(174px,22vw,244px);gap:clamp(18px,3vw,36px)}
 .careerDetails>div{min-width:0}
-.careerDetails :is(td,th){font-size:14px;padding:11px 7px}
+.careerDetails :is(td,th){font-size:14px;padding:9px 6px}
 .careerDetails tbody tr:last-child{font-weight:bold;background:var(--tint)}
 .careerDetails h2{font-size:clamp(18px,2vw,23px)}
 .careerHighlights{background:white;border:1px solid #dce1eb;border-top:5px solid var(--sp);border-radius:10px;padding:5px 10px 5px 26px;margin:0;font-size:14px}
@@ -1090,14 +1090,7 @@ const grades=['Senior','Junior','Sophomore','Freshman'];
 const gradeBoards=new Map();
 let recordGroups;
 function milestonesView(players){
- const targets=[
-  ['goals','Goals',[25,50,75,100,150,200]],
-  ['assists','Assists',[25,50,75,100,150]],
-  ['points','Points',[50,100,150,200,250]],
-  ['gb','Ground Balls',[50,100,150,200,300]],
-  ['saves','Goalie Saves',[100,200,300,400]],
-  ['gp','Games Played',[25,50,75]]
- ];
+ const targets=careerTargets();
  const active=players.filter(p=>db[p.y][0][p.j][3]>=2027);
  return '<h2>Milestone Tracker</h2><p class="recordNote">Career totals for the Class of 2027 and later. Only players within 10% of their next milestone are shown.</p><div class="recordGrid individualGrid milestones">'+targets.map(([key,label,steps])=>{
   const rows=active.filter(p=>p[key]>0).map(p=>{
@@ -1494,20 +1487,65 @@ function sortRoster(column,direction){
 function search(s){document.querySelectorAll('tbody tr').forEach(r=>r.hidden=!Array.from(r.cells).some(cell=>cell.textContent.toLowerCase().includes(s.toLowerCase().trim())))}
 const team=[341675,338154,333832,329364,325242,321802,306247,296801,285908,273744,261012,245787,228179,208943,187592,162845,144391,125705,105612,83679,58830,43258,23147,12695],source=y=>src+'schedule.asp?LgID='+db[y][2]+'&Filter='+team[years.indexOf(y)],jump=(y,path,label)=>'<a href="#'+y+'/'+path+'">'+label+'</a>',warning=g=>g.missing?'<p>Sportability lists the result but no Seattle Prep player statistics for this game.</p>':!g.diff?'':g.tag==='Forfeit'?'<p>Forfeit • no player statistics.</p>':!fields([g]).length?'<p>No individual statistics were posted.</p>':'<p>Sportability credits players with '+(g.g+g.diff)+' goals and lists '+g.g+' on the scoreboard. Both figures are preserved.</p>';
 function selector(page,p){const suffix=page==='schedule'&&location.hash.endsWith('/table')?'/table':'';return '<div class=row><label>Season &nbsp; <select style="font: bold 16px Arial;color:var(--sp);padding:8px;border-radius:6px" onchange="location.hash=this.value">'+(!liveSeason&&['roster','schedule'].includes(page)?'<option value="2027/'+page+suffix+'" '+(location.hash==='#2027/'+page+suffix?'selected':'')+'>2027</option>':'')+years.map(y=>{let j=p?db[y][0].findIndex(x=>x[5]===p[5]):-1;return page==='player'&&j<0?'':'<option value="'+y+'/'+(page==='player'?'player/'+j:page==='game'?'schedule':page||'home')+suffix+'" '+(y===year&&(liveSeason||location.hash!=='#2027/'+page+suffix)?'selected':'')+'>'+y+'</option>'}).join('')+'</select></label>'+(page==='schedule'?'':link(page==='history/seasons'?'history/archive':'history/seasons','Season archive ›'))+'</div>'}
+function careerTargets(){return [
+  ['goals','Goals',[25,50,75,100,150,200]],
+  ['assists','Assists',[25,50,75,100,150]],
+  ['points','Points',[50,100,150,200,250]],
+  ['gb','Ground Balls',[50,100,150,200,300]],
+  ['saves','Goalie Saves',[100,200,300,400]],
+  ['gp','Games Played',[25,50,75]]
+ ];
+}
+function playerHighlights(games,total){
+ if(!games.length)return '';
+ games.sort((a,b)=>a.when-b.when||a.g.i-b.g.i);
+ const list=[],targets=careerTargets(),counts=targets.map(()=>0);
+ let milestone,shutouts=0;
+ for(const [i,h] of games.entries()){
+  const {g,stats:[goals,assists,gb],z}=h;
+  if(z&&g.b===0&&g.tag!=='Forfeit'&&Object.keys(g.z).length===1&&z[0]===z[1])shutouts++;
+  const values=[goals,assists,goals+assists,gb,z?.[0]||0,1];
+  let reached;
+  targets.forEach(([,label,steps],k)=>{
+   const before=counts[k],now=counts[k]+=values[k];
+   if(i<games.length-5||reached||now===before)return;
+   const step=steps.at(-1)-steps.at(-2);
+   const n=now>steps.at(-1)?Math.floor(now/step)*step:steps.filter(v=>v<=now).at(-1);
+   if(n>before)reached={h,text:'Reached <b>'+n+'</b> career '+label.toLowerCase()};
+  });
+  if(reached)milestone=reached;
+ }
+ function dated(h,text){
+  if(h)list.push(text+jump(h.y,'game/'+h.g.i,h.g.d+', '+h.y+' ›'));
+ }
+ function best(k,label){
+  const h=games.reduce((a,b)=>a.stats[k]>b.stats[k]?a:b);
+  if(h.stats[k]>1)dated(h,'Most '+label+' in a game · <b>'+h.stats[k]+'</b>');
+ }
+ function tally(value,label){
+  if(value>0)list.push('<b>'+value+'</b> career '+label+(value===1?'':'s'));
+ }
+ if(milestone)dated(milestone.h,milestone.text);
+ best(0,'goals');
+ tally(total[2],'goal');
+ tally(total[3],'assist');
+ tally(shutouts,'goalie shutout');
+ tally(counts[4],'goalie save');
+ best(1,'assists');
+ dated(games.find(h=>h.stats[0]>0),'First varsity goal');
+ dated(games[0],'First varsity game');
+ return '<aside><h2>Career Highlights</h2><ul class="careerHighlights">'+list.slice(0,4).map(v=>'<li>'+v+'</li>').join('')+'</ul></aside>';
+}
 function career(uid){
-const highs=[];
+const appearances=[];
 let rows=[],keepers=[],total=[0,0,0,0,0,0],old=P;
 const postseason=[0,0,0,0,0,0],playoffSaves=[];
 try{for(let y of years){let a=db[y][1];P=db[y][0];let j=P.findIndex(x=>x[5]===uid);if(j<0)continue;let x=P[j],s=playerLine(j,a),z=goal(j,a),yearLink=jump(y,'player/'+j+'/log',y+' ›');
 const playoffs=a.filter(g=>g.t==='Playoffs'&&(x[4][g.i]||g.z[j]));
 const line=playerLine(j,playoffs);
 for(const g of a){
- const stats=x[4][g.i];if(!stats)continue;
- const when=Date.parse(g.d+', '+y);
- [stats[0]+stats[1],stats[2]].forEach((value,k)=>{
-  const last=highs[k];
-  if(value>0&&(!last||value>last.value||(value===last.value&&when>last.when)))highs[k]={value,y,g,when};
- });
+ const stats=x[4][g.i],z=g.z[j];
+ if(stats||z)appearances.push({g,y,stats:stats||[0,0,0],z,when:Date.parse(g.d+', '+y)});
 }
 line.forEach((v,k)=>postseason[k]+=v);
 for(const g of playoffs)if(g.z[j])playoffSaves.push(g.z[j]);
@@ -1523,11 +1561,7 @@ function careerBox(title,values,saves=[]){
 const summary=careerBox('Career Summary',total)+(postseason[0]?careerBox('Career Postseason Summary',postseason,playoffSaves):'');
 const extras=collegeProfile(uid)+metroProfile(uid);
 const panel=playerPhotos[uid]?'<div class="profileSummary'+(postseason[0]||extras?'':' solo')+'"><div>'+extras+summary+'</div>'+portrait(uid)+'</div>':extras+summary;
-const high=(k,label)=>{
- const h=highs[k];
- return h?'<li><b>'+h.value+'</b> '+label+' in a game'+jump(h.y,'game/'+h.g.i,h.g.d+', '+h.y+' ›')+'</li>':'';
-};
-const highlights='<aside><h2>Career Highlights</h2><ul class="careerHighlights"><li><b>'+total[2]+'</b> career goal'+(total[2]===1?'':'s')+'</li><li><b>'+total[3]+'</b> career assist'+(total[3]===1?'':'s')+'</li>'+high(0,highs[0]?.value===1?'point':'points')+high(1,highs[1]?.value===1?'ground ball':'ground balls')+'</ul></aside>';
+const highlights=playerHighlights(appearances,total);
 return panel+'<div class="careerDetails"><div><h2>Season Summaries</h2>'+(review.includes(uid.split('-')[0])?'<p><b>Provisional match.</b> Source names or class years differ or are incomplete. Check the entries below.</p>':'')+table('Season|#|Listed name|Pos|Grad|GP|W|G|A|PTS|GB',[...rows,['Total','','','','',...total]])+'</div>'+highlights+'</div>'+(keepers.length?'<h2>Goalie Seasons</h2>'+table('Year|'+zh,keepers):'')+'<p>Choose a year for its game log. Totals use available box scores only, including exhibitions.</p>'
 }
 
