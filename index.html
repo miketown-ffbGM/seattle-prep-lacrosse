@@ -94,6 +94,7 @@ header nav a:focus-visible{outline:2px solid white;outline-offset:-3px}
 .month{display:flex;align-items:center;gap:18px;text-transform:uppercase;font-size:15px;letter-spacing:2px;color:var(--sp)}
 .month:after{content:"";height:1px;background:#ddd;flex:1}
 .match{display:grid;grid-template-columns:94px 64px 1fr 128px 120px;align-items:center;gap:20px;padding:20px 24px 20px 12px;border:1px solid #ddd;border-left:4px solid #bbb;background:white;margin:12px 0;border-radius:5px;box-shadow:0 2px 5px #00000008}
+.match.upcoming{grid-template-columns:94px 64px 1fr 128px}
 .match.host{border-left-color:var(--sp)}
 .match:hover{box-shadow:0 3px 12px #0001;border-color:var(--sp)}
 .match small{display:block;font:700 11px/1.4 Barlow,Arial,sans-serif;letter-spacing:1.3px;color:#555}
@@ -107,6 +108,7 @@ header nav a:focus-visible{outline:2px solid white;outline-offset:-3px}
 .detail a:hover{background:var(--sp);color:white;text-decoration:none}
 @media(max-width:800px){
 .match{grid-template-columns:46px 1fr auto;gap:12px;padding:14px;grid-template-areas:"date date time" "mark name name" "action action action"}
+.match.upcoming{grid-template-columns:46px 1fr auto;grid-template-areas:"date date time" "mark name name"}
 .when{grid-area:date;display:flex;align-items:center;gap:7px;border:0}.when strong,.outcome strong,.outcome b{font-size:16px}
 .outcome{grid-area:time;display:flex;align-items:center;gap:6px}.outcome small{font-size:9px}
 .crest{grid-area:mark;width:46px;height:46px;font-size:17px}.rival{grid-area:name}.rival h3{font-size:20px}.detail{grid-area:action}
@@ -745,7 +747,7 @@ let month='';
 return list.map(g=>{
 let away=g.o.startsWith('at '),name=g.o.replace(/^at /,''),abbr=name.split('(')[0].trim().split(/ +/).map(w=>w[0]).join('').slice(0,3).toUpperCase(),dt=new Date(g.d+', '+y+' 12:00:00'),mo=dt.toLocaleDateString('en-US',{month:'long'}),heading=mo!==month?'<h2 class=month>'+mo+'</h2>':'';
 month=mo;
-return heading+'<article class="match '+(away?'road':'host')+'"><div class=when><small>'+dt.toLocaleDateString('en-US',{weekday:'short'})+'</small><strong>'+g.d+'</strong></div><div class=crest aria-hidden=true>'+crest(name,abbr)+'</div><div class=rival><small>'+(away?'Away':'Home')+' &nbsp;·&nbsp; '+g.t+'</small><h3>'+name+((g.diff||g.missing)?' *':'')+'</h3><span>'+(y===2027?mapVenue2027(g):venueLabel(g))+'</span></div><div class=outcome>'+(g.time?'<strong>'+g.time+'</strong><small>Pacific</small>':score(g))+'</div><div class=detail>'+(g.time?ext(src+'Game.asp?LgID=51133&GID='+g.id,'Game info'):link('game/'+g.i,'Box score ›'))+'</div></article>'
+return heading+'<article class="match '+(away?'road':'host')+(g.time?' upcoming':'')+'"><div class=when><small>'+dt.toLocaleDateString('en-US',{weekday:'short'})+'</small><strong>'+g.d+'</strong></div><div class=crest aria-hidden=true>'+crest(name,abbr)+'</div><div class=rival><small>'+(away?'Away':'Home')+' &nbsp;·&nbsp; '+g.t+'</small><h3>'+name+((g.diff||g.missing)?' *':'')+'</h3><span>'+(y===2027?mapVenue2027(g):venueLabel(g))+'</span></div><div class=outcome>'+(g.time?'<strong>'+g.time+'</strong><small>Pacific</small>':score(g))+'</div>'+(g.time?'':'<div class=detail>'+link('game/'+g.i,'Box score ›')+'</div>')+'</article>'
 }).join('')||'<p>No games in this category.</p>'
 }
 function metroStandings(){
