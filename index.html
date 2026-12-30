@@ -1109,6 +1109,24 @@ function filterOpponents(value){
 const grades=['Senior','Junior','Sophomore','Freshman'];
 const gradeBoards=new Map();
 let recordGroups;
+function teamMilestonesView(){
+ const games=years.flatMap(y=>db[y][1]).filter(g=>Number.isFinite(g.g)&&Number.isFinite(g.b));
+ const wins=games.filter(won);
+ const items=[
+  ['Team Wins',wins.length,50,'wins'],
+  ['Sam Bennett',programHeadGames().filter(won).length,100,'wins'],
+  ['Playoff Wins',wins.filter(g=>g.t==='Playoffs').length,5,'wins'],
+  ['League Wins',wins.filter(g=>g.t==='League').length,25,'wins'],
+  ['Goals Scored',sum(games,'g'),500,'goals'],
+  ['Games Played',games.length,50,'games']
+ ];
+ const fmt=n=>n.toLocaleString('en-US');
+ return '<h2>Team Milestones</h2><p class="recordNote">Varsity results since '+Math.min(...years)+'. Sam Bennett’s wins as program head count from 2022.</p><div class="recordGrid individualGrid milestones">'+items.map(([label,value,step,unit])=>{
+  const goal=label==='Sam Bennett'?100:(Math.floor(value/step)+1)*step;
+  const reached=value>=goal;
+  return '<article class="recordTile"><h3>'+label+'</h3><div class="milestoneRow"><div><span>'+fmt(goal)+' '+unit+'</span><strong>'+(reached?'Reached':fmt(goal-value)+' to go')+'</strong></div><div><progress aria-label="'+label+'" value="'+Math.min(value,goal)+'" max="'+goal+'"></progress><span>'+fmt(value)+' / '+fmt(goal)+'</span></div></div></article>';
+ }).join('')+'</div>';
+}
 function milestonesView(players){
  const targets=careerTargets();
  const active=players.filter(p=>db[p.y][0][p.j][3]>=2027);
@@ -1135,7 +1153,7 @@ function recordView(id){
   const selected=recordGroups.find(x=>x.slug===(post?detail:id));
   const modes=[['career','Career Postseason'],['single-season','Single Postseason'],['game','Single Playoff Game']];
   const mode=modes.find(([key])=>key===(selected?.type||detail))||modes[0];
-  const teamPeriods=[['team-all-time','All-Time','runs'],['team-season','Single Season','season'],['team-game','Single Game','team'],['team-venues','Venue Record','venues'],['team-series','Head to Head','series']];
+  const teamPeriods=[['team-all-time','All-Time','runs'],['team-season','Single Season','season'],['team-game','Single Game','team'],['team-venues','Venue Record','venues'],['team-series','Head to Head','series'],['team-milestones','Milestones','team-milestones']];
   const team=!!venue||!!opponent||id==='team'||teamPeriods.some(([key,,type])=>key===id||type===selected?.type);
   const periods=team?teamPeriods:[['career','All-Time Career','career'],['single-season','Single Season','single-season'],['game','Single Game','game'],['postseason','Postseason','postseason'],['milestones','Milestones','milestones']];
   const activePeriod=periods.find(([key,,type])=>!post&&selected?type===selected.type:key===(venue?'team-venues':id))||periods[0];
@@ -1147,6 +1165,7 @@ function recordView(id){
   const primary='<div class="recordTabs">'+['Individual','Team'].map((t,i)=>'<a href="#'+year+'/records/'+t.toLowerCase()+'" '+(i===Number(team)?'aria-current="page"':'')+'>'+t+'</a>').join('')+'</div>';
   let tabs=primary+'<div class="recordPeriods tabs" role="group" aria-label="'+(team?'Team':'Individual')+' record period">'+periods.map(([key,label])=>'<a href="#'+year+'/records/'+key+(key==='career'||key==='postseason'||key==='milestones'?'':suffix)+'"'+(key===activePeriod[0]?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</div>';
   if(post)tabs+='<div class="recordTabs honorTabs" role="group" aria-label="Postseason records">'+modes.map(([key,label])=>'<a href="#'+year+'/records/postseason/'+key+'" '+(mode[0]===key?'aria-current="page"':'')+'>'+label+'</a>').join('')+'</div>';
+  if(id==='team-milestones')return tabs+teamMilestonesView();
   if(id==='milestones')return tabs+milestonesView(gradeBoards.get(grade).players);
   if(canFilter){
     const base='#'+year+'/records/'+(selected?.slug||activePeriod[0]);
@@ -1287,8 +1306,11 @@ function championshipTarget(){
  const m=location.hash.match(/\/history\/championships\/(\d{4})$/);
  return m&&q('#champion-'+m[1])
 }
+function programHeadGames(){
+ return years.filter(y=>y>=2022).flatMap(y=>db[y][1]).filter(g=>Number.isFinite(g.g)&&Number.isFinite(g.b));
+ }
 function programHeadRecord(){
- const games=years.filter(y=>y>=2022).flatMap(y=>db[y][1]).filter(g=>Number.isFinite(g.g)&&Number.isFinite(g.b));
+ const games=programHeadGames();
  // Initial archive tally was verified on December 22, 2026.
  const updated=window.varsity?.resultsUpdated||'12/22';
  return 'He has a record of <strong>'+rec(games)+'</strong> since being named Program Head. <span class="coachDate">Last updated, '+updated+'</span>';
