@@ -761,7 +761,7 @@ q('#sub').classList.remove('resultHeader');
 q('aside h1').textContent='2027 Schedule';q('#sub').textContent='Boys varsity • '+allGames.length+' games • '+(allGames.length-away)+' home · '+away+' away';
 q('nav a[href="#2027/schedule"]').className='active';
 let games=allGames.filter(g=>[true,!g.o.startsWith('at '),g.o.startsWith('at '),g.t==='League',g.t==='Non-League'][filter]);
-q('#pageContent').innerHTML=selector('schedule')+'<div class=tools>'+buttons(['All games','Home','Away','League','Non-League'],filter,'change')+'<div class="scheduleLinks">'+ext('https://secure.sportability.com/spx/leagues/vCalExport.asp?LgID=51133&Filter=345376','Add to calendar')+(window.varsity?.standings?.length?'<a href="#2027/schedule/standings" onclick="showStandings();return false">Metro Private Standings</a>':'')+'</div></div>'+scheduleView(games,2027)+metroStandings()+'<footer>Source · '+ext(src+'schedule.asp?LgID=51133&Filter=345376','Sportability')+'</footer>'
+q('#pageContent').innerHTML=selector('schedule')+'<div class=tools>'+buttons(['All games','Home','Away','League','Non-League'],filter,'change')+'<div class="scheduleLinks">'+ext('https://secure.sportability.com/spx/leagues/vCalExport.asp?LgID=51133&Filter=345376','Add to calendar')+(window.varsity?.standings?.length?'<a href="#2027/schedule/standings" onclick="showStandings();return false">Metro Private Standings</a>':'')+'</div></div>'+scheduleView(games,2027)+metroStandings()
 }
 function teamBoards(seasons,games){
   const boards=[];
