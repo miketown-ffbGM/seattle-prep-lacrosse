@@ -527,8 +527,8 @@ aside.staffHeading #sub{margin-top:10px}
 @media(max-width:480px){.careerHighlights{display:block}}
 .ltRows{background:white;border:1px solid #dce3ed;border-top:4px solid var(--sp);border-radius:8px;overflow:hidden}.ltRows>*{display:grid;grid-template-columns:2.2fr 1fr 1.25fr 1fr;align-items:center;padding:15px;gap:10px;color:#132b50;font-weight:400;border-bottom:1px solid #e5ebf3}.ltRows a:hover,.ltRows a:focus{background:var(--tint);text-decoration:none}.ltRows .ltPlayer{display:block;font:inherit;font-weight:600;color:var(--sp);margin-top:4px}.ltRows b{text-align:right;color:var(--sp)}@media(max-width:740px){.ltRows>*{grid-template-columns:1fr auto;gap:6px;font-size:14px}.ltRows a span:first-child{grid-column:1/-1}.ltRows b{grid-column:2;grid-row:2}.ltRows a span:nth-child(3){grid-column:1/-1}}
 .jerseyPicker{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:22px 0 16px;color:var(--sp)}
-.jerseyPicker a,.jerseyPicker select{background:var(--tint);color:var(--sp);font:bold 22px Barlow,sans-serif;text-align:center;border:0;border-radius:5px;min-width:44px;height:44px;line-height:44px;text-decoration:none;cursor:pointer}
-.jerseyPicker select{background:var(--sp);color:white;width:100px}
+.jerseyPicker a{background:var(--tint);color:var(--sp);font:bold 22px Barlow,sans-serif;text-align:center;border:0;border-radius:5px;min-width:44px;height:44px;line-height:44px;text-decoration:none;cursor:pointer}
+select.archiveSelect{font:bold 16px Arial;color:var(--sp);padding:8px;border-radius:6px}
 .jerseyPicker strong{margin-left:auto}
 table.jerseyArchive{width:100%;table-layout:auto}
 .jerseyArchive :is(td,th){text-align:center;padding:12px 6px}
@@ -1405,12 +1405,12 @@ function prepLastTime(playoffs=false){
  }).join('')+'<p class="recordNote">Select a result for the box score. Prep’s score appears first. Dates reflect available records. Player milestones use reported statistics. Forfeits are excluded.</p>';
 }
 
-function rosterTabs(y,history=false){
- const root='#'+y+'/roster';
- return '<div class="recordPeriods tabs" style="margin:18px 0;flex-wrap:wrap">'+[[root,'Varsity Roster'],[root+'/jerseys/5','Jersey Number History']].map(([url,label],i)=>'<a href="'+url+'"'+(i===+history?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</div>';
+function playerSearchTabs(y,byNumber){
+ const root='#'+y+'/history/player-search';
+ return '<div class="recordPeriods tabs" style="margin:18px 0;flex-wrap:wrap">'+[[root,'Search by Name'],[root+'/jerseys/5','Jersey Number History']].map(([url,label],i)=>'<a href="'+url+'"'+(i===+byNumber?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</div>';
 }
 function jerseyHistory(y,detail){
- const numbers=new Set(),players=new Map(),root='#'+y+'/roster/jerseys/';
+ const numbers=new Set(),players=new Map(),root='#'+y+'/history/player-search/jerseys/';
  for(const yr of years)for(const p of db[yr][0])if(/^\d{1,2}$/.test(p[0]))numbers.add(+p[0]);
  const options=[...numbers].sort((a,b)=>a-b),num=numbers.has(+detail)?+detail:5,index=options.indexOf(num);
  for(const yr of years)db[yr][0].forEach((p,j)=>{
@@ -1443,7 +1443,7 @@ function jerseyHistory(y,detail){
  };
  const labels=['GP','G','A','PTS','GB','SV'],rows=[...players.values()],count=new Set(rows.flatMap(r=>r.worn)).size;
  const arrow=(step,label,symbol)=>'<a href="'+root+options[(index+step+options.length)%options.length]+'" aria-label="'+label+' jersey number">'+symbol+'</a>';
- return '<div class="jerseyPicker">'+arrow(-1,'Previous','‹')+'<select aria-label="Jersey number" onchange="location.hash=this.value">'+options.map(n=>'<option value="'+root+n+'"'+(n===num?' selected':'')+'>#'+n+'</option>').join('')+'</select>'+arrow(1,'Next','›')+'<strong>'+rows.length+' Panther'+(rows.length===1?'':'s')+' · '+count+' Season'+(count===1?'':'s')+'</strong></div>'+
+ return '<div class="jerseyPicker">'+arrow(-1,'Previous','‹')+'<select class="archiveSelect" aria-label="Jersey number" onchange="location.hash=this.value">'+options.map(n=>'<option value="'+root+n+'"'+(n===num?' selected':'')+'>#'+n+'</option>').join('')+'</select>'+arrow(1,'Next','›')+'<strong>'+rows.length+' Panther'+(rows.length===1?'':'s')+' · '+count+' Season'+(count===1?'':'s')+'</strong></div>'+
  '<table class="jerseyArchive"><thead><tr><th>Player</th><th>Seasons in #'+num+'</th><th>Pos</th>'+labels.map(l=>'<th>'+l+'</th>').join('')+'</tr></thead><tbody>'+
  rows.map(r=>'<tr><td>'+r.name+'</td><td>'+ranges(r.worn)+'</td><td>'+([...r.pos].join(' / ')||'—')+'</td>'+r.stats.map((v,i)=>'<td data-stat="'+labels[i]+'">'+(r.stats[0]?v:'—')+'</td>').join('')+'</tr>').join('')+
  '</tbody></table><p>Career totals include all jersey numbers and games with recorded stats. Select a player to see their profile.</p><p>GP = games played · G = goals · A = assists · PTS = points · GB = ground balls · SV = saves</p><p>Players without a recorded number and unverified three-digit codes from 2013 are excluded.</p>';
@@ -1456,7 +1456,10 @@ function seasonSummary(destination,compact=false){
   return bar+'<div class="grid summaryCards"><div><h2>Last Game</h2><div class=card><small>'+last.d+' • '+last.v+' • '+last.t+'</small><div class=big>'+score(last)+'</div><div class=row>Seattle Prep vs. '+last.o.replace(/^at /,'')+' '+link('game/'+last.i,'Box score ›')+'</div></div></div><div><h2>Season Leaders</h2><div class="card leaderRows">'+[1,2,4].map((k,j)=>{let n=fields(G,k)[0];if(n==null)return '<p>Statistics unavailable.</p>';return '<div class=row><small>'+['Goals','Assists','Ground Balls'][j]+'</small>'+player(n)+'<b>'+stat(n,G)[k]+'</b></div>'}).join('')+'</div></div></div>';
 }
 
-let legend='';let [yy,page,id,detail]=location.hash.slice(1).split('/');
+let legend='';let [yy,page,id,detail,numberChoice]=location.hash.slice(1).split('/');
+if(page==='roster'&&id==='jerseys'){
+ numberChoice=detail;page='history';id='player-search';detail='jerseys';
+}
 if(page==='history'&&id==='college'){page='beyond-prep';id=detail}
 q('#pageContent').dataset.view=page||'home';
 setPrintView(false);
@@ -1484,24 +1487,13 @@ q('#moreLinks').innerHTML=link('history','History')+link('analytics','Analytics'
 if(ex)legend='<p>All games includes exhibitions. Ties appear after wins and losses.</p>'+legend;
 const coverage=list=>{let n=list.filter(x=>x.missing).length;return n?'<p>Seattle Prep player statistics are available for '+(list.length-n)+' of '+list.length+' games. Team scores include every result.</p>':''};
 if(+yy===2027&&page==='schedule')return spring();
-if(page==='roster'&&id==='jerseys'){
- const origin=+yy===2027?2027:year;
- document.body.classList.remove('landing');
- q('aside h1').textContent='Jersey Number History';
- q('section small').textContent='Seattle Prep / Boys varsity';
- q('#sub').textContent=years.length+' varsity seasons • '+Math.min(...years)+'–'+years[0];
- q('#sub').classList.remove('resultHeader');
- q('nav a[href$="/roster"]')?.classList.add('active');
- q('#pageContent').innerHTML=rosterTabs(origin,true)+jerseyHistory(origin,detail);
- return;
-}
 if(!liveSeason&&+yy===2027&&page==='roster'){
 document.body.classList.remove('landing');
 q('aside h1').textContent='2027 Roster';
 q('#sub').textContent='Boys varsity • Projected roster';
 q('#sub').classList.remove('resultHeader');
 q('nav a[href="#2027/roster"]').className='active';
-q('#pageContent').innerHTML=rosterTabs(2027)+selector('roster')+'<input placeholder="Search name, position or number" aria-label="Search roster" oninput="search(this.value)"><h2>Projected Returners · '+returningRosterIds().length+' Players</h2><p>Players from the 2026 varsity roster who are eligible by class year. Classes reflect spring 2027. Numbers, positions and player profiles are from 2026. The final roster may change.</p><div id="rosterTable">'+rosterTable(0,1)+'</div>';
+q('#pageContent').innerHTML=selector('roster')+'<input placeholder="Search name, position or number" aria-label="Search roster" oninput="search(this.value)"><h2>Projected Returners · '+returningRosterIds().length+' Players</h2><p>Players from the 2026 varsity roster who are eligible by class year. Classes reflect spring 2027. Numbers, positions and player profiles are from 2026. The final roster may change.</p><div id="rosterTable">'+rosterTable(0,1)+'</div>';
 return
 }
 if(page==='honors'&&id==='all'){
@@ -1534,10 +1526,13 @@ else if(page==='history'&&id==='championships'){
 else if(page==='history'&&id==='sources'){title='Sources';sub='Seattle Prep Lacrosse';html=audit()}
 else if(page==='history'&&!['archive','seasons','player-search'].includes(id)){sub='Seattle Prep Lacrosse';html=historyOverview()
  +seasonSummary('history',true)}
-else if(page==='history'&&id==='player-search'){title='Player Search';sub='All Varsity Seasons';html='<input aria-label="Player Search" id="playerSearch" type="search" placeholder="Search by first or last name" oninput="searchPlayers(this.value)" aria-controls="playerMatches"><div id="playerMatches" aria-live="polite"></div>'}
+else if(page==='history'&&id==='player-search'){title='Player Search';sub='All Varsity Seasons';
+ const byNumber=detail==='jerseys';
+ html=playerSearchTabs(year,byNumber);
+ html+=byNumber?jerseyHistory(year,numberChoice):'<input aria-label="Player Search" id="playerSearch" type="search" placeholder="Search by first or last name" oninput="searchPlayers(this.value)" aria-controls="playerMatches"><div id="playerMatches" aria-live="polite"></div>'}
 else if(page==='history'){title='Season Archive';html=seasonSummary('history/seasons')+'<h2 id="varsityArchive">Varsity Archive</h2><p>Choose a season to view its roster, results and statistics. Records include all listed games, including exhibitions. No 2020 schedule was supplied.</p>'+table('Season|Record|GF|GA|Roster|Statistics',years.map(y=>{let [r,a]=db[y];return [jump(y,'schedule',y+' ›'),rec(a),sum(a,'g'),sum(a,'b'),jump(y,'roster','Roster'),jump(y,'stats','Stats')]}))+'<p>'+link('records/team-all-time','Record by opponent ›')+' &nbsp; '+jump(2027,'schedule','2027 schedule ›')+'</p>'}
 else{title='Boys Lacrosse';sub='Varsity Panthers   /   Seattle, Washington';html=nextGameCard()+seasonSummary('home')+(year===2027?metroStandings():'');}
-document.body.classList.toggle('landing',!page||(page==='home'&&year===years[0]));q('aside h1').textContent=title;q('#sub').textContent=sub;q('#sub').classList.toggle('resultHeader',page==='game'&&!!g);if(page==='game'&&g)q('#sub').innerHTML=gameHeader(g,year);q('#pageContent').innerHTML=(page==='roster'?rosterTabs(year):'')+(!page||page==='home'||page==='history'||page==='honors'||page==='coaches'||page==='beyond-prep'||page==='analytics'||page==='walax'||page==='last-time'||page==='records'?'':selector(page,p))+html+(page==='honors'||page==='coaches'||page==='beyond-prep'||page==='analytics'||page==='walax'||page==='last-time'||page==='records'?'<footer>Seattle Prep Lacrosse</footer>':'<footer>Seattle Prep Lacrosse &nbsp; / &nbsp; '+year+' varsity &nbsp; · &nbsp; '+ext(source(year),'Sportability')+'</footer>');if(home)q('#homeFoot').append(q('#pageContent footer'));let active=q('nav a[href="#'+(['roster','player','game','schedule'].includes(page)?2027:year)+'/'+(page==='player'?'roster':page==='game'?'schedule':page==='analytics'?'analytics':page==='honors'?'history':Object.keys(nav).includes(page)?page:'home')+'"]');if(active)active.className='active'
+document.body.classList.toggle('landing',!page||(page==='home'&&year===years[0]));q('aside h1').textContent=title;q('#sub').textContent=sub;q('#sub').classList.toggle('resultHeader',page==='game'&&!!g);if(page==='game'&&g)q('#sub').innerHTML=gameHeader(g,year);q('#pageContent').innerHTML=(!page||page==='home'||page==='history'||page==='honors'||page==='coaches'||page==='beyond-prep'||page==='analytics'||page==='walax'||page==='last-time'||page==='records'?'':selector(page,p))+html+(page==='honors'||page==='coaches'||page==='beyond-prep'||page==='analytics'||page==='walax'||page==='last-time'||page==='records'?'<footer>Seattle Prep Lacrosse</footer>':'<footer>Seattle Prep Lacrosse &nbsp; / &nbsp; '+year+' varsity &nbsp; · &nbsp; '+ext(source(year),'Sportability')+'</footer>');if(home)q('#homeFoot').append(q('#pageContent footer'));let active=q('nav a[href="#'+(['roster','player','game','schedule'].includes(page)?2027:year)+'/'+(page==='player'?'roster':page==='game'?'schedule':page==='analytics'?'analytics':page==='honors'?'history':Object.keys(nav).includes(page)?page:'home')+'"]');if(active)active.className='active'
 }
 // Source width, horizontal center and top edge for each 4:5 portrait, in percent.
 const playerPhotos={
@@ -1605,7 +1600,7 @@ function sortRoster(column,direction){
 }
 function search(s){document.querySelectorAll('tbody tr').forEach(r=>r.hidden=!Array.from(r.cells).some(cell=>cell.textContent.toLowerCase().includes(s.toLowerCase().trim())))}
 const team=[341675,338154,333832,329364,325242,321802,306247,296801,285908,273744,261012,245787,228179,208943,187592,162845,144391,125705,105612,83679,58830,43258,23147,12695],source=y=>src+'schedule.asp?LgID='+db[y][2]+'&Filter='+team[years.indexOf(y)],jump=(y,path,label)=>'<a href="#'+y+'/'+path+'">'+label+'</a>',warning=g=>g.missing?'<p>Sportability lists the result but no Seattle Prep player statistics for this game.</p>':!g.diff?'':g.tag==='Forfeit'?'<p>Forfeit • no player statistics.</p>':!fields([g]).length?'<p>No individual statistics were posted.</p>':'<p>Sportability credits players with '+(g.g+g.diff)+' goals and lists '+g.g+' on the scoreboard. Both figures are preserved.</p>';
-function selector(page,p){const suffix=page==='schedule'&&location.hash.endsWith('/table')?'/table':'';return '<div class=row><label>Season &nbsp; <select style="font: bold 16px Arial;color:var(--sp);padding:8px;border-radius:6px" onchange="location.hash=this.value">'+(!liveSeason&&['roster','schedule'].includes(page)?'<option value="2027/'+page+suffix+'" '+(location.hash==='#2027/'+page+suffix?'selected':'')+'>2027</option>':'')+years.map(y=>{let j=p?db[y][0].findIndex(x=>x[5]===p[5]):-1;return page==='player'&&j<0?'':'<option value="'+y+'/'+(page==='player'?'player/'+j:page==='game'?'schedule':page||'home')+suffix+'" '+(y===year&&(liveSeason||location.hash!=='#2027/'+page+suffix)?'selected':'')+'>'+y+'</option>'}).join('')+'</select></label>'+(page==='schedule'?'':link(page==='history/seasons'?'history/archive':'history/seasons','Season archive ›'))+'</div>'}
+function selector(page,p){const suffix=page==='schedule'&&location.hash.endsWith('/table')?'/table':'';return '<div class=row><label>Season &nbsp; <select class="archiveSelect" onchange="location.hash=this.value">'+(!liveSeason&&['roster','schedule'].includes(page)?'<option value="2027/'+page+suffix+'" '+(location.hash==='#2027/'+page+suffix?'selected':'')+'>2027</option>':'')+years.map(y=>{let j=p?db[y][0].findIndex(x=>x[5]===p[5]):-1;return page==='player'&&j<0?'':'<option value="'+y+'/'+(page==='player'?'player/'+j:page==='game'?'schedule':page||'home')+suffix+'" '+(y===year&&(liveSeason||location.hash!=='#2027/'+page+suffix)?'selected':'')+'>'+y+'</option>'}).join('')+'</select></label>'+(page==='schedule'?'':link(page==='history/seasons'?'history/archive':'history/seasons','Season archive ›'))+'</div>'}
 function careerTargets(){return [
   ['goals','Goals',[25,50,75,100,150,200]],
   ['assists','Assists',[25,50,75,100,150]],
