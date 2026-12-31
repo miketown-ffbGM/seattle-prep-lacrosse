@@ -1010,7 +1010,7 @@ function venueRecords(item){
 }
 function seriesBook(){
 
-  return '<h2>Head to Head</h2>'+
+  return '<h2>Head to Head Series</h2>'+
     recordDashboard(seriesList,false)+
     '<div class="seriesBook">'+seriesList.map(({name,games,slug})=>
       '<div class="recordTile"><table><caption>'+link('records/'+slug,name+' ('+rec(games)+')')+'</caption><tbody>'+
@@ -1090,7 +1090,7 @@ function seriesView(item){
   const gameLink=(g,label)=>jump(g.y,'game/'+g.i,label);
   if(item){
     const games=item.games;
-    return '<div class="recordBack">'+link('records/team-all-time','‹ All-Time Team Records')+' · '+link('records/team-series','Head to Head ›')+'</div><div class="seriesMatch" role="heading" aria-level="2">'+matchupTeams(item.name,'<span class="finalScore"><span>vs.</span></span>')+'</div><div class="seasonTotals seriesTotals">'+
+    return '<div class="recordBack">'+link('records/team-all-time','‹ All-Time Team Records')+' · '+link('records/team-series','Head to Head Series ›')+'</div><div class="seriesMatch" role="heading" aria-level="2">'+matchupTeams(item.name,'<span class="finalScore"><span>vs.</span></span>')+'</div><div class="seasonTotals seriesTotals">'+
       metrics([['Record',rec(games)],['Games',games.length],['Goals For',sum(games,'g')],['Against',sum(games,'b')]])+'</div>'+
       rivalryAnalytics(item)+'<h2>Game History</h2>'+table('Date|Opponent|Result|Type|Venue|Details',games.map(g=>[gameLink(g,g.d+', '+g.y),g.o,score(g),g.t,venueLabel(g),gameLink(g,'Box score ›')]));
   }
@@ -1153,7 +1153,7 @@ function recordView(id){
   const selected=recordGroups.find(x=>x.slug===(post?detail:id));
   const modes=[['career','Career Postseason'],['single-season','Single Postseason'],['game','Single Playoff Game']];
   const mode=modes.find(([key])=>key===(selected?.type||detail))||modes[0];
-  const teamPeriods=[['team-all-time','All-Time','runs'],['team-season','Single Season','season'],['team-game','Single Game','team'],['team-venues','Venue Record','venues'],['team-series','Head to Head','series'],['team-milestones','Milestones','team-milestones']];
+  const teamPeriods=[['team-all-time','All-Time','runs'],['team-season','Single Season','season'],['team-game','Single Game','team'],['team-venues','Venue Record','venues'],['team-series','Head to Head Series','series'],['team-milestones','Milestones','team-milestones']];
   const team=!!venue||!!opponent||id==='team'||teamPeriods.some(([key,,type])=>key===id||type===selected?.type);
   const periods=team?teamPeriods:[['career','All-Time Career','career'],['single-season','Single Season','single-season'],['game','Single Game','game'],['postseason','Postseason','postseason'],['milestones','Milestones','milestones']];
   const activePeriod=periods.find(([key,,type])=>!post&&selected?type===selected.type:key===(venue?'team-venues':id))||periods[0];
