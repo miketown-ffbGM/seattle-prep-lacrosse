@@ -4,18 +4,19 @@
 
 | Priority | Project | Effort |
 | ---: | --- | --- |
-| 1 | **College Commitments & Alumni** | Medium |
+| DONE | **College Commitments & Alumni** | Medium |
 | 2 | Automatically update 2027 scores and stats from Sportability | High |
-| 3 | **Complete** — Opponent logos. Keep **N** for Northshore. No logo is needed. | Low |
-| 4 | Championship History — photos, opponents, scores and box scores | Medium |
-| 5 | Historical team captains | Medium |
-| 6 | Resolve historical statistical discrepancies | Medium |
-| 7 | Mobile layout audit complete (19 views, 320–1024 px). Print quality audit pending | Low |
-| 8 | Individual player photos — Complete (17 available photos added for 2027 returning players, 8 profiles left without photos) | High |
+| DONE | Opponent logos. Keep **N** for Northshore. No logo is needed. | Low |
+| DONE | Championship History — photos, opponents, scores and box scores | Medium |
+| 5 | Historical team captains | Low |
+| 6 | Resolve historical statistical discrepancies | Low |
+| DONE | Mobile layout audit (19 views, 320–1024 px) | Low |
+| 7 | **NEW** — Print quality audit pending | Low |
+| 8 | Individual player photos — Complete (17 available photos added for 2027 returning players, 8 profiles left without photos) | Medium |
 
-The hourly Sportability update is deployed. Priority 2 still includes verifying the first live 2027 result through publication.
+Priority 2 remains on hold while automated Sportability updates are paused. After updates resume, verify the first live 2027 result through publication.
 
-## Championship History Photo Checklist (2022–2025)
+## Optional Championship History Photo Checklist (2022–2025)
 
 - [ ] 2022 — Collect a team photo from the state finalist season.
 - [ ] 2023 — Obtain the original full-resolution photo to replace the Instagram preview.
